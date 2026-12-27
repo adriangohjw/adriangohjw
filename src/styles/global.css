@@ -105,12 +105,11 @@ header nav [aria-current] {
   font-weight: 650;
 }
 
-.theme {
+.icon {
   display: grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
-  margin-right: -0.4rem;
   padding: 0;
   border: 0;
   background: none;
@@ -118,8 +117,113 @@ header nav [aria-current] {
   cursor: pointer;
 }
 
-.theme[hidden] {
+.icon[hidden] {
   display: none;
+}
+
+.search-toggle {
+  margin-right: -1rem;
+}
+
+.theme {
+  margin-right: -0.4rem;
+}
+
+header {
+  position: relative;
+}
+
+.search:not([hidden]) {
+  flex: 1;
+}
+
+header:has(.search:not([hidden])) nav {
+  display: none;
+}
+
+.search input {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--underline);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.search-popup {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 1rem);
+  left: 0;
+  right: 0;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.search-status {
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.search-results li {
+  position: relative;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.search-results li:hover {
+  background: var(--code);
+}
+
+.search-results li:has(:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+.search-results a {
+  padding: 0;
+  outline: none;
+  font-weight: 650;
+}
+
+.search-results a:hover {
+  text-decoration: none;
+}
+
+.search-results a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.search-results p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+mark {
+  border-radius: 2px;
+  background: light-dark(#ffe58a, #5c4a00);
+  color: var(--text);
 }
 
 footer {
@@ -468,8 +572,28 @@ td code {
     gap: 0 1.125rem;
   }
 
-  .theme {
+  .search-toggle {
     margin-left: auto;
+    margin-right: 0;
+  }
+
+  .search-results {
+    font-size: 0.9375rem;
+  }
+
+  .search-status,
+  .search-results p {
+    font-size: 0.8125rem;
+  }
+
+  .search:not([hidden]) {
+    order: 1;
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+  }
+
+  header:has(.search:not([hidden])) nav {
+    display: flex;
   }
 
   .siblings {
@@ -494,6 +618,16 @@ td code {
 
   .progress span {
     display: none;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  header {
+    column-gap: 0;
+  }
+
+  header nav {
+    gap: 0 0.75rem;
   }
 }
 

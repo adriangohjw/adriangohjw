@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { matchTitle } from "../src/lib/title-match";
 import legacyUrls from "./legacy-urls.json";
 
 const DIST = path.join(import.meta.dir, "../dist");
@@ -93,6 +94,36 @@ test("the feed has an entry for every blog post", async () => {
   const feed = await Bun.file(path.join(DIST, "feed.xml")).text();
   const posts = readdirSync(path.join(import.meta.dir, "../src/content/blog"));
   expect(feed.split("<item>").length - 1).toBe(posts.length);
+});
+
+test("search indexes blog posts only", async () => {
+  const marked = await Promise.all(
+    files.map(async (file) => {
+      const html = await Bun.file(path.join(DIST, file)).text();
+      return html.includes("data-pagefind-body") ? [toUrl(file).slice(1)] : [];
+    }),
+  );
+  const posts = readdirSync(
+    path.join(import.meta.dir, "../src/content/blog"),
+  ).map((file) => file.replaceAll(/^\d{4}-\d{2}-\d{2}-|\.md$/gu, ""));
+  expect(marked.flat().toSorted()).toEqual(posts.toSorted());
+
+  const index = Bun.file(path.join(DIST, "pagefind/pagefind-entry.json"));
+  expect(await index.json()).toMatchObject({
+    languages: { en: { page_count: posts.length } },
+  });
+});
+
+const matches = (title: string, terms: string[]): string[] =>
+  matchTitle(title, terms)
+    .filter(({ isMatch }) => isMatch)
+    .map(({ text }) => text);
+
+test("search highlights whole words and longer prefixes in titles", () => {
+  expect(matches("4x Faster Query", ["quer", "fa", "4X"])).toEqual([
+    "4x",
+    "Query",
+  ]);
 });
 
 describe.each([...pages])("%s", (url, page) => {

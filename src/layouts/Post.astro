@@ -14,17 +14,19 @@ const { post, newer, older } = Astro.props;
 const { title, description, date, tags, image, canonical_url: canonicalUrl } = post.data;
 const { Content, headings } = await render(post);
 const isTalk = post.collection === "talks";
+// Pagefind acts on the attribute being there, whatever its value.
+const searchable = post.collection === "blog" ? "" : undefined;
 ---
 
 <Base title={title} description={description} image={image} canonicalUrl={canonicalUrl} published={date}>
-  <article>
-    <h1>{title}</h1>
-    <p class="meta">
+  <article data-pagefind-body={searchable}>
+    <h1 data-pagefind-meta="title" data-pagefind-ignore>{title}</h1>
+    <p class="meta" data-pagefind-ignore>
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
       {!isTalk && ` · ${readingMinutes(post.body ?? "")} min read`}
     </p>
     {tags.length > 0 && (
-      <ul class="tags" aria-label="Tags">
+      <ul class="tags" data-pagefind-ignore aria-label="Tags">
         {tags.map((tag) => <li>{tag}</li>)}
       </ul>
     )}
