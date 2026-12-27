@@ -1,0 +1,51 @@
+---
+import { render } from "astro:content";
+
+import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
+import Base from "./Base.astro";
+
+interface Props {
+  post: Post;
+  newer: Post | undefined;
+  older: Post | undefined;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, tags, image, canonical_url: canonicalUrl } = post.data;
+const { Content, headings } = await render(post);
+const isTalk = post.collection === "talks";
+---
+
+<Base title={title} description={description} image={image} canonicalUrl={canonicalUrl} published={date}>
+  <article>
+    <h1>{title}</h1>
+    <p class="meta">
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      {!isTalk && ` · ${readingMinutes(post.body ?? "")} min read`}
+    </p>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
+    {!isTalk && headings.length > 0 && (
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title">Contents</p>
+        <ul>
+          {headings.map(({ depth, slug, text }) => (
+            <li data-depth={depth}><a href={`#${slug}`}>{text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <Content />
+  </article>
+  <nav class="siblings" aria-label="More posts">
+    {newer && <a href={postUrl(newer)}><span class="meta">Newer</span> {newer.data.title}</a>}
+    {older && <a class="older" href={postUrl(older)}><span class="meta">Older</span> {older.data.title}</a>}
+  </nav>
+  {!isTalk && (
+    <div class="progress" aria-hidden="true"><div></div><span></span></div>
+    <script src="../lib/progress.ts"></script>
+  )}
+</Base>
