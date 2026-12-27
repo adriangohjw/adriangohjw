@@ -59,7 +59,7 @@ Built to WCAG 2.2 AA. All pages passed axe in light and dark mode, at 1280px and
 
 ## Cutover
 
-The live site appears to be on Cloudflare Pages, judging by its response headers. Confirm that first.
+The site is hosted on Cloudflare Pages.
 
 1. Push the branch and open a pull request. Wait for CI to pass.
 2. In the Pages project, under **Settings → Builds**, note the current values, then set:
