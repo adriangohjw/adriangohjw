@@ -12,7 +12,7 @@
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error"
   },
-  "ignorePatterns": ["dist", ".astro", "public"],
+  "ignorePatterns": ["public"],
   "rules": {
     "import/no-unassigned-import": [
       "error",

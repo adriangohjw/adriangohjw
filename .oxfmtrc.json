@@ -3,5 +3,5 @@
   "printWidth": 80,
   "sortImports": {},
   "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["dist", ".astro", "public", "src/content", "README.md"]
+  "ignorePatterns": ["public", "src/content", "README.md"]
 }
