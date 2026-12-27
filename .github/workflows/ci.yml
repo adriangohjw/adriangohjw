@@ -52,7 +52,18 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bun run build
-      # URLs, heading links, sitemap, feed, internal links and basic accessibility.
+
+  # URLs, heading links, sitemap, feed, internal links and basic accessibility.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The tests read dist/. Building takes seconds, so there is no artifact to share.
+      - run: bun run build
       - run: bun test
 
   # arbitre lints the workflows; zizmor audits them for security issues.
