@@ -22,13 +22,13 @@
  * Text size and column width together give about 68 characters a line.
  */
 body {
-  max-width: 42.5rem;
+  max-width: 40.5rem;
   margin: 0 auto;
   padding: 0 1.25rem;
   background: var(--bg);
   color: var(--text);
   font:
-    1.25rem/1.6 system-ui,
+    1.1875rem/1.6 system-ui,
     sans-serif;
   overflow-wrap: break-word;
 }
@@ -397,6 +397,13 @@ summary {
 
 @media (max-width: 37.5rem) {
   body,
+  header,
+  .contents,
+  .posts li,
+  .siblings {
+    font-size: 1.0625rem;
+  }
+
   h4,
   h5 {
     font-size: 1.125rem;
@@ -429,6 +436,26 @@ summary {
 
   .posts li {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .siblings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .older {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  /* Email on its own row, the other links below it. */
+  footer {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+  }
+
+  footer a:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .progress span {
