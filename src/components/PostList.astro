@@ -3,10 +3,9 @@ import { formatDate, postUrl, type Post } from "../lib/posts";
 
 interface Props {
   posts: Post[];
-  tags?: boolean;
 }
 
-const { posts, tags = false } = Astro.props;
+const { posts } = Astro.props;
 ---
 
 <ul class="posts">
@@ -14,7 +13,6 @@ const { posts, tags = false } = Astro.props;
     <li>
       <time class="meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       <a href={postUrl(post)}>{post.data.title}</a>
-      {tags && post.data.tags.length > 0 && <span class="meta tags">{post.data.tags.join(", ")}</span>}
     </li>
   ))}
 </ul>
