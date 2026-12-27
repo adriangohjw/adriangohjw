@@ -301,19 +301,36 @@ td code {
   overflow-wrap: anywhere;
 }
 
-/* Collapsible sections */
+/* Click-to-play GIFs */
 summary {
   padding: 0.25rem 0;
+  color: var(--muted);
   cursor: pointer;
 }
 
+/* Table of contents */
 .contents {
   margin-bottom: 2rem;
-  font-size: 1.125rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.contents p {
+  margin-bottom: 0.5rem;
+  font-weight: 650;
 }
 
 .contents ul {
-  margin: 0.5rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents li:last-child {
+  margin-bottom: 0;
 }
 
 [data-depth="3"] {
@@ -323,11 +340,6 @@ summary {
 [data-depth="4"],
 [data-depth="5"] {
   margin-left: 2.5rem;
-}
-
-.contents summary,
-.gif summary {
-  color: var(--muted);
 }
 
 /* Lists made only of links stay in the text colour, so they are easy to scan. */
@@ -409,7 +421,6 @@ summary {
 @media (max-width: 37.5rem) {
   body,
   header,
-  .contents,
   .posts li,
   .siblings {
     font-size: 1.0625rem;

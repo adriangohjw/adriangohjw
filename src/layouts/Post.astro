@@ -29,14 +29,14 @@ const isTalk = post.collection === "talks";
       </ul>
     )}
     {!isTalk && headings.length > 0 && (
-      <details class="contents">
-        <summary>Contents</summary>
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title">Contents</p>
         <ul>
           {headings.map(({ depth, slug, text }) => (
             <li data-depth={depth}><a href={`#${slug}`}>{text}</a></li>
           ))}
         </ul>
-      </details>
+      </nav>
     )}
     <Content />
   </article>
