@@ -1,0 +1,44 @@
+---
+import PostList from "../components/PostList.astro";
+import Base from "../layouts/Base.astro";
+import { getPosts } from "../lib/posts";
+
+const [blog, talks, study] = await Promise.all([
+  getPosts("blog"),
+  getPosts("talks"),
+  getPosts("study"),
+]);
+---
+
+<Base>
+  <h1 id="-hi-im-adrian-goh"><span aria-hidden="true">👋</span> Hi, I'm Adrian Goh</h1>
+
+  <p>Current: Senior Software Engineer @ <a href="https://www.open.gov.sg/">Open Government Products (OGP)</a> since 2024</p>
+  <ul>
+    <li>Main quest: Building <a href="https://www.isomer.gov.sg/">Isomer</a> and empowering government to set up better, faster and cheaper websites</li>
+    <li>Side quest: Optimise teams' DX, e.g. adopt oxc, TS7, PNPM, and sped up tests and build by up to 10x</li>
+  </ul>
+
+  <p>About me:</p>
+  <ul>
+    <li><span aria-hidden="true">👴🏻</span> 30 years old</li>
+    <li><span aria-hidden="true">👣</span> 2018 - 2024: Co-Founder (Eng. &amp; Product) @ <a href="https://nodeflair.com">NodeFlair</a> (Series A). Scaled to &gt;400k monthly visitors.</li>
+    <li><span aria-hidden="true">👣</span> 2017, 2018: Data &amp; Product @ <a href="https://www.shopback.sg">ShopBack</a></li>
+    <li><span aria-hidden="true">⚙️</span> Tech stacks: <code>.ts</code> <code>.rb</code> <code>.py</code></li>
+  </ul>
+
+  <p>Other projects:</p>
+  <ul>
+    <li><span aria-hidden="true">📁</span> <a href="https://github.com/adriangohjw/telegram-sync">Telegram Sync</a></li>
+    <li><span aria-hidden="true">🎮</span> <a href="https://linkedin-queens-game-solver.adriangohjw.com/">LinkedIn Queens Game Solver</a></li>
+  </ul>
+
+  <h2 id="some-latest-blog-posts">Some latest blog posts</h2>
+  <PostList posts={blog.slice(0, 5)} />
+
+  <h2 id="some-latest-talks">Some latest talks</h2>
+  <PostList posts={talks.slice(0, 3)} />
+
+  <h2 id="what-im-learning">What I'm learning</h2>
+  <PostList posts={study.filter((post) => post.data.uncompleted)} />
+</Base>

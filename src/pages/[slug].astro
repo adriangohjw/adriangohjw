@@ -1,0 +1,11 @@
+---
+import Post from "../layouts/Post.astro";
+import { postPaths } from "../lib/posts";
+
+export const getStaticPaths = async () => [
+  ...(await postPaths("blog")),
+  ...(await postPaths("study")),
+];
+---
+
+<Post {...Astro.props} />

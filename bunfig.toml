@@ -1,0 +1,4 @@
+[install]
+exact = true
+# Skip versions published in the last 24 hours: most malicious releases are pulled within that window.
+minimumReleaseAge = 86400
