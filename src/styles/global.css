@@ -174,7 +174,6 @@ ol,
 pre,
 blockquote,
 table,
-details,
 iframe {
   margin: 0 0 1.4rem;
 }
@@ -281,6 +280,10 @@ iframe {
   border: 1px solid var(--line);
 }
 
+iframe:has(+ .caption) {
+  margin-bottom: 0.5rem;
+}
+
 iframe.slides {
   aspect-ratio: 5 / 3;
 }
@@ -299,13 +302,6 @@ td {
 
 td code {
   overflow-wrap: anywhere;
-}
-
-/* Click-to-play GIFs */
-summary {
-  padding: 0.25rem 0;
-  color: var(--muted);
-  cursor: pointer;
 }
 
 /* Table of contents */

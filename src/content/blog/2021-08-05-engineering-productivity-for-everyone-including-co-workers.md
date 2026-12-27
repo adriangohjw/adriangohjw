@@ -10,10 +10,7 @@ tags: [ideology, productivity]
 [developer-1-minute]:             /assets/developer_1_minute.gif
 [nf-salaries-addsalary]:          /assets/nf_salaries_addsalary.png
 
-<details class="gif">
-<summary>Play GIF: Man wearing headphones typing intensely on a laptop</summary>
-<img src="/assets/silicon-valley-intense-coding.gif" alt="Man wearing headphones typing intensely on a laptop" loading="lazy">
-</details>
+<p><img src="/assets/silicon-valley-intense-coding.gif" alt="Man wearing headphones typing intensely on a laptop" loading="lazy"></p>
 
 ## <b>Overview</b>
 
@@ -53,11 +50,8 @@ As Elon Musk mentioned in [his email](https://electrek.co/2018/04/17/tesla-model
 
 By rejecting and excusing yourself from these meetings, you are doing both parties a favour - meetings are often more fruitful and actionable, and the meeting organizer has a more proactive meeting when those who are zoning out has been asked to leave.
 
-<details class="gif">
-<summary>Play GIF: Man in a restaurant saying “No, no, no, no, no.”</summary>
 <iframe src="https://giphy.com/embed/xUPGcIoJzFnYqVIyxa" title="Man in a restaurant saying “No, no, no, no, no.”" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/siliconvalleyhbo-silicon-valley-xUPGcIoJzFnYqVIyxa">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/siliconvalleyhbo-silicon-valley-xUPGcIoJzFnYqVIyxa">via GIPHY</a></p>
 
 ---
 
@@ -119,11 +113,8 @@ However, the tough part about it is standing firm in your decision and communica
 - Give them a ping on Slack first (or whatever messaging tool) - engineers will get back to you once they are done with their current task on hand
 - Of course, unless if the issue is urgent (server is down?), then of course, please do! But even so, perhaps we can approach the EM/PM first and not the engineers directly
 
-<details class="gif">
-<summary>Play GIF: Programmer at his desk repeating “Don’t come over” as a colleague rolls closer</summary>
 <iframe src="https://giphy.com/embed/elKJA7rrkN0W6CSvmJ" title="Programmer at his desk repeating “Don’t come over” as a colleague rolls closer" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/siliconvalleyhbo-elKJA7rrkN0W6CSvmJ">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/siliconvalleyhbo-elKJA7rrkN0W6CSvmJ">via GIPHY</a></p>
 
 ---
 

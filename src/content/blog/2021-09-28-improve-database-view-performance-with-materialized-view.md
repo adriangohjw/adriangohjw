@@ -41,11 +41,8 @@ However, over the past 4 months, <b>our data set used in salary computation has 
 
 In addition, this issue will only worsen over time as the data set continues to grow. Just like a broken relationship, we have to fix it before it gets worse.
 
-<details class="gif">
-<summary>Play GIF: Buzz Lightyear showing Woody “Data, data everywhere”</summary>
 <iframe src="https://giphy.com/embed/xT9C25UNTwfZuk85WP" title="Buzz Lightyear showing Woody “Data, data everywhere”" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/Giflytics-gif-jazminantoinette-giflytics-xT9C25UNTwfZuk85WP">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/Giflytics-gif-jazminantoinette-giflytics-xT9C25UNTwfZuk85WP">via GIPHY</a></p>
 
 ## <b>How does Materialized View reduce query time</b>
 
@@ -75,11 +72,8 @@ This allows us to deal with spikes in database requests with greater ease, as we
 
 ## <b>It sounds too good to be true..?</b>
 
-<details class="gif">
-<summary>Play GIF: Man asking “What’s the catch?”</summary>
 <iframe src="https://giphy.com/embed/7JETj7u7jBmkTPn4Zb" title="Man asking “What’s the catch?”" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/animalkingdom-ak-animal-kingdom-tnt-7JETj7u7jBmkTPn4Zb">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/animalkingdom-ak-animal-kingdom-tnt-7JETj7u7jBmkTPn4Zb">via GIPHY</a></p>
 
 At this point, you are probably thinking "there must be a tradeoff" - and you are right.
 
@@ -119,11 +113,8 @@ In addition, query speed depends on the size of the data source you are querying
 
 As such, if a view has simple underlying logic and/or the data source has very few records, your improvement in query speed will be very small. In such a situation, it might not be worth the effort and complexity of using materialized views.
 
-<details class="gif">
-<summary>Play GIF: Mayor at a press conference: “Just because you can do it doesn’t always necessarily mean that you should do it.”</summary>
 <iframe src="https://giphy.com/embed/2F0kKth8MPc88LQsHQ" title="Mayor at a press conference: “Just because you can do it doesn’t always necessarily mean that you should do it.”" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/news-atlanta-georgia-keisha-lance-bottoms-just-because-you-can-do-it-doesnt-2F0kKth8MPc88LQsHQ">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/news-atlanta-georgia-keisha-lance-bottoms-just-because-you-can-do-it-doesnt-2F0kKth8MPc88LQsHQ">via GIPHY</a></p>
 
 ## <b>Conclusion</b>
 

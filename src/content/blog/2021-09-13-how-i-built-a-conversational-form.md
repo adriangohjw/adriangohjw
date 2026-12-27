@@ -11,10 +11,7 @@ date: 2021-09-13T03:09:00+08:00
 [demo-app-ss-3a]:     /assets/conversational-form-ss-3a.png
 [demo-app-ss-3b]:     /assets/conversational-form-ss-3b.png
 
-<details class="gif">
-<summary>Play GIF: Demo of the form as a chat: it asks for a name, a favourite band and a favourite song, and replies to each answer</summary>
-<img src="/assets/conversational-form-demo.gif" alt="Demo of the form as a chat: it asks for a name, a favourite band and a favourite song, and replies to each answer" loading="lazy">
-</details>
+<p><img src="/assets/conversational-form-demo.gif" alt="Demo of the form as a chat: it asks for a name, a favourite band and a favourite song, and replies to each answer" loading="lazy"></p>
 
 ## <b>Overview</b>
 

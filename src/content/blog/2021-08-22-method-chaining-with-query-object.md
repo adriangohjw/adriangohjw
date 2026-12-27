@@ -98,11 +98,8 @@ end
 
 While using query object can already solve our initial two issues, we introduced a new code smell as we are <b>passing many parameters into the query object</b>. Readability worsens as the number of parameters being passed in increases- we simply have no idea what is happening and are just hoping for the best!
 
-<details class="gif">
-<summary>Play GIF: The Powerpuff Girls intro: sugar, spice and everything nice being mixed together</summary>
 <iframe src="https://giphy.com/embed/TvXwdYI205i4E" title="The Powerpuff Girls intro: sugar, spice and everything nice being mixed together" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/power-puff-girls-TvXwdYI205i4E">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/power-puff-girls-TvXwdYI205i4E">via GIPHY</a></p>
 
 Thus, what I like to do to improve it is to use method chaining, which results in the following. The methods' names are explicit and it is very clear what the query object is doing with our parameters.
 
@@ -169,11 +166,8 @@ Without method chaining:
 - We do not quite know what happens to the parameters being passed in, and can only assume their functionalities, The ambiguities also increase the difficulty of subsequent refactoring.
 - The `call` method of our query object is still bloated and doing many things, which contradicts the Single-Responsibility Principle (SRP). It feels like we are dumping all of our dirty laundries from one basket into another basket, <b>without actually cleaning up the mess</b>.
 
-<details class="gif">
-<summary>Play GIF: Man tidying a very messy bedroom</summary>
 <iframe src="https://giphy.com/embed/nBjOqZ6h0ili0" title="Man tidying a very messy bedroom" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/mess-nBjOqZ6h0ili0">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/mess-nBjOqZ6h0ili0">via GIPHY</a></p>
 
 ### Modularized methods improve ease of updating
 

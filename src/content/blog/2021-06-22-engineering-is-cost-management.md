@@ -39,11 +39,8 @@ No business dies from a legacy codebase. Well, at least not directly. A well-mai
 <b>Developers are happy working on the code?</b><br>
 💰 High retention and low recruitment cost → Profit!
 
-<details class="gif">
-<summary>Play GIF: Man riding a unicorn while throwing money in the air</summary>
 <iframe src="https://giphy.com/embed/3osxYamKD88c6pXdfO" title="Man riding a unicorn while throwing money in the air" loading="lazy" allowfullscreen></iframe>
-<a href="https://giphy.com/gifs/season-3-money-unicorn-3osxYamKD88c6pXdfO">via GIPHY</a>
-</details>
+<p class="caption"><a href="https://giphy.com/gifs/season-3-money-unicorn-3osxYamKD88c6pXdfO">via GIPHY</a></p>
 
 In my other blogpost [To test or not to test (Startup Perspective)][post-on-writing-test], I also explained the benefit of writing software test, even for a startup. TL;DR: Sometimes writing test can help you move faster.
 
@@ -58,10 +55,7 @@ Well sure, there may be some situations where it makes perfect sense to make the
 
 But on multiple occasions, I have spotted teams adopting these new changes just because they are cool. Often, these bring about minimal positive changes, if any. On the other hand, it brings about a lot more unnecessary complexity to the software, and increase the onboarding time for new developers. Let's not also forget the opportunity cost - the time could have been better spent on work that brings about actual impact!
 
-<details class="gif">
-<summary>Play GIF: Man on a TechCrunch Disrupt stage saying “We’re making the world a better place… through scalable fault-tolerant distributable databases with ACID transactions.”</summary>
-<img src="/assets/better-place.gif" alt="Man on a TechCrunch Disrupt stage saying “We’re making the world a better place… through scalable fault-tolerant distributable databases with ACID transactions.”" loading="lazy">
-</details>
+<p><img src="/assets/better-place.gif" alt="Man on a TechCrunch Disrupt stage saying “We’re making the world a better place… through scalable fault-tolerant distributable databases with ACID transactions.”" loading="lazy"></p>
 
 ## <b>Wait, so I shouldn't hire the best talents?</b>
 
