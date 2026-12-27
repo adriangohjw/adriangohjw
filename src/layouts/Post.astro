@@ -22,8 +22,12 @@ const isTalk = post.collection === "talks";
     <p class="meta">
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
       {!isTalk && ` · ${readingMinutes(post.body ?? "")} min read`}
-      {tags.length > 0 && ` · ${tags.join(", ")}`}
     </p>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
     {!isTalk && headings.length > 0 && (
       <details class="contents">
         <summary>Contents</summary>

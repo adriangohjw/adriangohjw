@@ -193,6 +193,27 @@ hr {
   font-size: 1rem;
 }
 
+.meta:has(+ .tags) {
+  margin-bottom: 0.75rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--code);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 /* Code */
 code {
   padding: 0.1em 0.3em;
