@@ -48,7 +48,7 @@ Every image needs alt text and every iframe needs a `title`; `bun test` fails wi
 Built to WCAG 2.2 AA. All pages passed axe in light and dark mode, at 1280px and 320px wide. Automated checks cannot prove conformance, so a manual pass with a keyboard and a screen reader is still worthwhile.
 
 - GIFs play only when opened, because they loop for longer than five seconds.
-- The resume is text instead of two images. Phone number and personal email are only in the PDF.
+- The resume is shown as page images, by choice. The PDF next to them is the text version for screen readers.
 - Not covered: the content of third-party embeds (YouTube, Google Slides, GIPHY, X) and of the PDFs.
 
 ## Known limits

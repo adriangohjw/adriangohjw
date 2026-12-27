@@ -6,75 +6,13 @@ import Base from "../layouts/Base.astro";
   <h1>Resume</h1>
   <p class="meta">Last updated: 1 August 2024</p>
   <p><a href="/assets/resumes/resume.pdf" download="Adrian Goh Jun Wei - Resume.pdf">Download resume (PDF)</a></p>
-
-  <p>Co-founder of Series A startup. Single-handedly scaled web app to &gt;400,000 monthly users.</p>
-
-  <h2>Open source and community</h2>
-  <ul>
-    <li>Featured speaker at Red Dot Ruby Conference 2024 on <a href="/talks/red-dot-ruby-conference-1-engineer-300000-users">“1 Engineer, 300 Thousand Users”</a></li>
-    <li>Speaker at multiple RubySG meetups: <a href="/talks/rubysg-scenic-gem">Scenic Gem</a>, <a href="/talks/rubysg-build-scrapers-in-ruby">Building Scrapers in Ruby</a>, <a href="/talks/rubysg-how-we-use-searchkick-elasticsearch">Using Searchkick</a></li>
-    <li>RubySG co-organizer since 2021</li>
-  </ul>
-
-  <h2>Experience</h2>
-  <h3>Co-Founder (Product &amp; Engineering), NodeFlair</h3>
-  <p class="meta">Singapore · Jul 2018 - Jul 2024<br />Series A HR-Tech backed by Iterative VC, 500 Global, Quest VC, many notable CTOs</p>
-
-  <h4>Build</h4>
-  <ul>
-    <li>Web application with Ruby on Rails and React and scaled it to over 400,000 monthly users</li>
-    <li>Full-text search, aggregations and term-based similarity search with Elasticsearch</li>
-    <li>Salary database aggregated from ~6 million data points, achieving query response times of ~20ms</li>
-    <li>Queue systems with Solid Queue (from Sidekiq, Redis, Cron) to process hundreds of thousands of daily jobs</li>
-    <li>Automated web scrapers to crawl &gt;20 sites with Selenium WebDriver and calling HTTP requests</li>
-    <li>AI Resume Builder and various job search tools with LLMs like OpenAI's GPT-4o and Google's Gemini Pro</li>
-  </ul>
-
-  <h4>Optimization (cost and latency)</h4>
-  <p>Maintained infrastructure costs under $500 per month</p>
-  <ul>
-    <li><a href="/switching-from-amazon-rds-to-crunchy-bridge">Reduced PostgreSQL infrastructure cost by 47%</a> by migrating from Amazon RDS to Crunchy Bridge</li>
-    <li><a href="/reducing-concurrent-database-queries">Reduced concurrent database queries by 3x</a> by refactoring to use fewer and faster queries</li>
-    <li><a href="/reducing-latencies-cutting-database-load">Reduced database load by 72%</a> with indexing, caching frequent queries, and minimizing view refresh frequency</li>
-    <li><a href="/using-cloudflare-cf-ipcountry-to-reduce-latencies-by-300ms">Reduced latency of users' requests from 480ms to 180ms</a> by removing blocking 3rd-party Geolocation API calls</li>
-    <li><a href="/ruby-on-rails-reduce-memory-usage">Implemented Jemalloc and reduced application memory usage by 22%</a></li>
-    <li><a href="/cloudflare-the-must-have-for-every-website">Reduced requests to servers by 25%</a> by implementing Cloudflare WAF (Web Application Firewall) and Bot Mode</li>
-    <li><a href="/cloudflare-the-must-have-for-every-website">Reduced server and egress costs</a> by caching 95% of requests with a CDN</li>
-    <li><a href="/optimizing-ci-faster-and-cheaper">Improved CI to be 3x faster and 6x cheaper</a> with Rspec test parallelization and migrating to third-party runners</li>
-    <li>Refactored Resume Checker matching algorithm improving speed by 98% (1550ms to 25ms)</li>
-  </ul>
-
-  <h4>Management</h4>
-  <ul>
-    <li>Hired and managed a remote team of 1 Product Manager, 1 Product Designer and 2 Growth Marketers</li>
-    <li>Mentored a total of 16 Software Engineering Interns by conducting code reviews and sharing best practices</li>
-  </ul>
-
-  <h4>Others</h4>
-  <ul>
-    <li>Integrated Webflow CMS using reverse proxy</li>
-    <li>Wrote Docker script to streamline production deployment</li>
-    <li>Setup APM and Observability tools like PgHero, Rails Performance gem and Grafana</li>
-    <li>Implemented A/B testing tools to enhance learning speed with multiple simultaneous experiments</li>
-    <li>Implemented internationalization (i18n) for the Indonesia and Vietnam markets to increase user engagement</li>
-    <li>Integrated real-time error logging and tracking service Rollbar</li>
-    <li>Integrated product analytic tools like Google Analytics, Hotjar, Amplitude, Microsoft Clarity and Metabase</li>
-  </ul>
-
-  <h3>Product Management Intern (Mobile App V2), ShopBack</h3>
-  <p class="meta">Singapore · 2018<br />Series F e-commerce rewards and cashback platform in 12 markets</p>
-  <ul>
-    <li>Conducted over 20 user tests to understand and enhance app usability</li>
-    <li>Led company-wide dogfooding initiatives for the app's V2</li>
-    <li>Revamped in-house analytical tools to enhance marketing team's insights on app actions (views, clicks, scrolls etc.)</li>
-    <li>Analyzed e-commerce market verticals to identify product opportunities</li>
-  </ul>
-
-  <h2>Education</h2>
-  <h3>Bachelor's Degree Computer Science with Minor in Business</h3>
-  <p class="meta">Nanyang Technological University (NTU), Singapore · 2017 - 2022</p>
-  <ul>
-    <li>Awarded Nanyang Scholarship - Via Early Admission program for being one of the top college students</li>
-    <li>Dean's List (FY17/18)</li>
-  </ul>
+  <img src="/assets/resumes/image-1.jpg" width="2550" height="3300" alt="Page 1 of my resume. The PDF above has the same content as text." />
+  <img src="/assets/resumes/image-2.jpg" width="2550" height="3300" alt="Page 2 of my resume. The PDF above has the same content as text." />
 </Base>
+
+<style>
+  img {
+    margin-bottom: 1rem;
+    border: 1px solid var(--line);
+  }
+</style>
