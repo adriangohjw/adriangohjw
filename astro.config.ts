@@ -9,6 +9,7 @@ export default defineConfig({
   experimental: { parallelPrerender: true },
   markdown: {
     shikiConfig: {
+      defaultColor: "light-dark()",
       themes: {
         light: "github-light-high-contrast",
         dark: "github-dark-high-contrast",

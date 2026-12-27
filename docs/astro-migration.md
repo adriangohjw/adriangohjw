@@ -36,9 +36,9 @@ Every image needs alt text and every iframe needs a `title`; `bun test` fails wi
 ## Decisions
 
 - **URLs are unchanged.** Blog posts and study notes stay at `/:slug`, talks at `/talks/:slug`, with no trailing slash. `tests/legacy-urls.json` is a snapshot of the live site's pages and heading IDs, and the build is tested against it.
-- **Static only.** No adapter, React, Preact or Tailwind. The only script of our own is the reading progress indicator.
+- **Static only.** No adapter, React, Preact or Tailwind. Our only scripts are the reading progress indicator and the light/dark toggle.
 - **Parallel prerendering** is on through `experimental.parallelPrerender`. Astro is pinned to an exact version because experimental flags can change in patch releases.
-- **Design:** one narrow column of about 68 characters a line, system fonts, 19px text (17px on phones, both the same as Substack), one link colour, and dark mode that follows the device. If a visual choice makes text harder to read, it goes.
+- **Design:** one narrow column of about 68 characters a line, system fonts, 19px text (17px on phones, both the same as Substack), one link colour, and light or dark mode that follows the device. A toggle in the header overrides it until the tab is closed. If a visual choice makes text harder to read, it goes.
 - **Tooling is Bun's own:** `bun check`, `bun lint` and `bun fmt`. Node still runs Astro.
 - **Gists** were copied into the posts as code blocks.
 - **RSS** at `/feed.xml` covers blog posts only.

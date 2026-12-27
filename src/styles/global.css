@@ -78,7 +78,7 @@ footer {
 }
 
 header {
-  justify-content: space-between;
+  align-items: center;
   padding: 1.5rem 0;
   margin-bottom: 2rem;
   font-size: 1.125rem;
@@ -101,7 +101,25 @@ header nav [aria-current] {
 }
 
 .home {
+  margin-right: auto;
   font-weight: 650;
+}
+
+.theme {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: -0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.theme[hidden] {
+  display: none;
 }
 
 footer {
@@ -243,13 +261,6 @@ pre code {
 
 pre.astro-code {
   background-color: var(--code) !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  .astro-code,
-  .astro-code span {
-    color: var(--shiki-dark) !important;
-  }
 }
 
 /* Images, embeds and tables */
@@ -436,6 +447,22 @@ summary {
 
   .posts li {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home {
+    flex-basis: 100%;
+  }
+
+  header {
+    column-gap: 0.5rem;
+  }
+
+  header nav {
+    gap: 0 1.125rem;
+  }
+
+  .theme {
+    margin-left: auto;
   }
 
   .siblings {
