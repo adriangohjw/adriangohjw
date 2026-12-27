@@ -1,4 +1,5 @@
-/** Splits a title into words and separators, flagging the words that match a search. */
+const MIN_PREFIX_LENGTH = 3;
+
 export const matchTitle = (
   title: string,
   terms: string[],
@@ -9,9 +10,10 @@ export const matchTitle = (
     .filter((text) => text !== "")
     .map((text) => {
       const word = text.toLowerCase();
-      // Prefixes match as you type, but one or two letters would match too much.
       const isMatch = wanted.some(
-        (term) => word === term || (term.length > 2 && word.startsWith(term)),
+        (term) =>
+          word === term ||
+          (term.length >= MIN_PREFIX_LENGTH && word.startsWith(term)),
       );
       return { text, isMatch };
     });

@@ -129,7 +129,6 @@ header nav [aria-current] {
   margin-right: -0.4rem;
 }
 
-/* Header search: the input takes the place of the nav links. */
 header {
   position: relative;
 }
@@ -209,7 +208,6 @@ header:has(.search:not([hidden])) nav {
   text-decoration: none;
 }
 
-/* Stretches the link over the whole result, so all of it can be clicked. */
 .search-results a::after {
   content: "";
   position: absolute;
@@ -588,7 +586,6 @@ td code {
     font-size: 0.8125rem;
   }
 
-  /* On its own row, below the nav links. */
   .search:not([hidden]) {
     order: 1;
     flex-basis: 100%;
@@ -624,7 +621,6 @@ td code {
   }
 }
 
-/* Keeps the nav links and both icons on one row at 320px. */
 @media (max-width: 22.5rem) {
   header {
     column-gap: 0;

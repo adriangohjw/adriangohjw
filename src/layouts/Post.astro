@@ -19,7 +19,6 @@ const searchable = post.collection === "blog" ? "" : undefined;
 ---
 
 <Base title={title} description={description} image={image} canonicalUrl={canonicalUrl} published={date}>
-  {/* Search covers blog posts only. The title is indexed as metadata, so it can be weighted separately. */}
   <article data-pagefind-body={searchable}>
     <h1 data-pagefind-meta="title" data-pagefind-ignore>{title}</h1>
     <p class="meta" data-pagefind-ignore>

@@ -1,4 +1,3 @@
-// Blog search in the header. Pagefind and its index load when search is first opened.
 import { matchTitle } from "./title-match";
 
 interface SearchResult {
@@ -20,7 +19,6 @@ interface Pagefind {
 }
 
 const MAX_RESULTS = 5;
-// Written by the build, after Vite has run, so Vite must not try to resolve it.
 const PAGEFIND_URL = "/pagefind/pagefind.js";
 
 const button = document.querySelector<HTMLElement>(".search-toggle");
@@ -32,16 +30,31 @@ const list = document.querySelector<HTMLElement>(".search-results");
 
 let loading: Promise<Pagefind> | undefined;
 
+const isPagefind = (module: unknown): module is Pagefind =>
+  typeof module === "object" &&
+  module !== null &&
+  ["options", "init", "debouncedSearch"].every((name) => name in module);
+
 const load = async (): Promise<Pagefind> => {
-  // oxlint-disable-next-line typescript/no-unsafe-assignment -- Pagefind generates this file untyped.
-  const pagefind: Pagefind = await import(
+  const pagefind: unknown = await import(
     /* @vite-ignore */
     PAGEFIND_URL
   );
-  // Pagefind's default title weight is 5.
+  if (!isPagefind(pagefind)) {
+    throw new TypeError(`${PAGEFIND_URL} is not Pagefind`);
+  }
   await pagefind.options({ ranking: { metaWeights: { title: 10 } } });
   await pagefind.init();
   return pagefind;
+};
+
+const getPagefind = (): Promise<Pagefind> => {
+  loading ??= load();
+  return loading;
+};
+
+const preloadPagefind = async (): Promise<void> => {
+  await Promise.allSettled([getPagefind()]);
 };
 
 const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -49,8 +62,7 @@ const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 const renderResult = (result: SearchResult, query: string): HTMLElement => {
   const excerpt = document.createElement("p");
   excerpt.innerHTML = result.excerpt;
-  // Pagefind also matches word stems, so reuse the words it marked.
-  const marked = [...excerpt.querySelectorAll("mark")].flatMap((mark) =>
+  const stemMatches = [...excerpt.querySelectorAll("mark")].flatMap((mark) =>
     words(mark.textContent),
   );
 
@@ -58,7 +70,7 @@ const renderResult = (result: SearchResult, query: string): HTMLElement => {
   link.href = result.url.replace(/\.html$/u, "");
   for (const { text, isMatch } of matchTitle(result.meta.title, [
     ...words(query),
-    ...marked,
+    ...stemMatches,
   ])) {
     const node = document.createElement(isMatch ? "mark" : "span");
     node.textContent = text;
@@ -95,8 +107,7 @@ const search = async (): Promise<void> => {
     return;
   }
   try {
-    loading ??= load();
-    const pagefind = await loading;
+    const pagefind = await getPagefind();
     const found = await pagefind.debouncedSearch(query);
     if (!found) {
       return;
@@ -104,8 +115,8 @@ const search = async (): Promise<void> => {
     const results = await Promise.all(
       found.results.slice(0, MAX_RESULTS).map((result) => result.data()),
     );
-    // The query may have changed while the results loaded.
-    if (query === input?.value.trim()) {
+    const isStale = query !== input?.value.trim();
+    if (!isStale) {
       show(
         countMessage(found.results.length),
         results.map((result) => renderResult(result, query)),
@@ -121,9 +132,7 @@ const toggle = (isOpen: boolean): void => {
   button?.setAttribute("aria-expanded", String(isOpen));
   if (isOpen) {
     input?.focus();
-    loading ??= load();
-    // search() reports a failed load once there is a query.
-    loading.catch(() => null);
+    void preloadPagefind();
   }
 };
 
