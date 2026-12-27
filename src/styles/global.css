@@ -162,7 +162,7 @@ header:has(.search:not([hidden])) nav {
   right: 0;
   max-height: 75vh;
   overflow-y: auto;
-  padding: 1rem 1.25rem;
+  padding: 0.5rem;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--bg);
@@ -170,27 +170,56 @@ header:has(.search:not([hidden])) nav {
 
 .search-status {
   margin: 0;
+  padding: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .search-results {
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 1rem;
 }
 
 .search-results li {
-  margin: 0.75rem 0 0;
+  position: relative;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
   line-height: 1.4;
 }
 
+.search-results li:hover {
+  background: var(--code);
+}
+
+.search-results li:has(:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
 .search-results a {
+  padding: 0;
+  outline: none;
   font-weight: 650;
+}
+
+.search-results a:hover {
+  text-decoration: none;
+}
+
+/* Stretches the link over the whole result, so all of it can be clicked. */
+.search-results a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .search-results p {
   margin: 0;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 0.875rem;
 }
 
 mark {
@@ -548,6 +577,15 @@ td code {
   .search-toggle {
     margin-left: auto;
     margin-right: 0;
+  }
+
+  .search-results {
+    font-size: 0.9375rem;
+  }
+
+  .search-status,
+  .search-results p {
+    font-size: 0.8125rem;
   }
 
   /* On its own row, below the nav links. */
