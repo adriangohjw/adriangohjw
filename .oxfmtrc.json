@@ -1,7 +1,0 @@
-{
-  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxfmt/configuration_schema.json",
-  "printWidth": 80,
-  "sortImports": {},
-  "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["public", "src/content", "README.md"]
-}
