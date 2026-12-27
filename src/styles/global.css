@@ -22,13 +22,13 @@
  * Text size and column width together give about 68 characters a line.
  */
 body {
-  max-width: 40.5rem;
+  max-width: 38.5rem;
   margin: 0 auto;
   padding: 0 1.25rem;
   background: var(--bg);
   color: var(--text);
   font:
-    1.1875rem/1.6 system-ui,
+    1.125rem/1.6 system-ui,
     sans-serif;
   overflow-wrap: break-word;
 }
