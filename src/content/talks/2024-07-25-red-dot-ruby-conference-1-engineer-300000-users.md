@@ -11,7 +11,7 @@ Speaking for the first time at [Red Dot Ruby Conference 2024](https://reddotruby
 
 <iframe class="pdf" src="/assets/Red%20Dot%20Ruby%20Conference%202024.pdf" title="Slide deck (PDF)" loading="lazy"></iframe>
 
-[Open the slides as a PDF](/assets/Red%20Dot%20Ruby%20Conference%202024.pdf)
+<a href="/assets/Red%20Dot%20Ruby%20Conference%202024.pdf" data-astro-prefetch="false">Open the slides as a PDF</a>
 
 ## Special shout-outs
 

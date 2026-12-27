@@ -9,4 +9,4 @@ tags: [careers]
 
 <iframe class="pdf" src="/assets/nus-rh-developers-tech-careers.pdf" title="Slide deck (PDF)" loading="lazy"></iframe>
 
-[Open the slides as a PDF](/assets/nus-rh-developers-tech-careers.pdf)
+<a href="/assets/nus-rh-developers-tech-careers.pdf" data-astro-prefetch="false">Open the slides as a PDF</a>
