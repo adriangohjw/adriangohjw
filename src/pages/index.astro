@@ -2,7 +2,6 @@
 import PostList from "../components/PostList.astro";
 import Base from "../layouts/Base.astro";
 import { getPosts } from "../lib/posts";
-import { PERSON_NAME, PERSON_TAGLINE } from "../lib/site";
 
 const [blog, talks, study] = await Promise.all([
   getPosts("blog"),
@@ -11,8 +10,8 @@ const [blog, talks, study] = await Promise.all([
 ]);
 ---
 
-<Base person description={PERSON_TAGLINE}>
-  <h1 id="-hi-im-adrian-goh"><span aria-hidden="true">👋</span> Hi, I'm {PERSON_NAME}</h1>
+<Base>
+  <h1 id="-hi-im-adrian-goh"><span aria-hidden="true">👋</span> Hi, I'm Adrian Goh</h1>
 
   <p>Current: Senior Software Engineer @ <a href="https://www.open.gov.sg/">Open Government Products (OGP)</a> since 2024</p>
   <ul>
