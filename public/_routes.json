@@ -9,6 +9,7 @@
     "/feed.xml",
     "/sitemap.xml",
     "/llms.txt",
+    "/robots.txt",
     "/*.md"
   ]
 }

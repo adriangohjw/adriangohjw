@@ -81,6 +81,15 @@ test("every URL and heading link from the Jekyll site still works", () => {
   expect(missing).toEqual([]);
 });
 
+test("robots.txt allows crawlers, opts out of AI training and lists the sitemap", async () => {
+  const robots = await Bun.file(path.join(DIST, "robots.txt")).text();
+  expect(robots).toContain("User-agent: *");
+  expect(robots).toContain("Allow: /");
+  expect(robots).not.toContain("Disallow:");
+  expect(robots).toContain("ai-train=no");
+  expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+});
+
 test("the sitemap lists every page except the 404 page", async () => {
   const sitemap = await Bun.file(path.join(DIST, "sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>(?<url>[^<]+)<\/loc>/gu)].map(

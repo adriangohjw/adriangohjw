@@ -71,7 +71,6 @@ const structuredData = published
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl ?? url} />}
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={SITE} href="/feed.xml" />
-    <link rel="alternate" type="text/plain" title={`${SITE} (for LLMs)`} href="/llms.txt" />
     <meta property="og:site_name" content={SITE} />
     <meta property="og:title" content={title ?? SITE} />
     <meta property="og:description" content={description} />
