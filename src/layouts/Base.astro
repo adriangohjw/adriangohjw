@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { PERSON_NAME, SAME_AS } from "../lib/site";
 
 interface Props {
   title?: string;
@@ -9,9 +10,13 @@ interface Props {
   /** Set on posts, for social cards and structured data. */
   published?: Date;
   noindex?: boolean;
+  /** Home page Person schema.org block. */
+  person?: boolean;
+  /** portfolios.here profile URL for rel=me (home page only). */
+  relMe?: string | undefined;
 }
 
-const SITE = "Adrian Goh";
+const SITE = PERSON_NAME;
 const GOOGLE_ANALYTICS_ID = "G-KBNF79F1CZ";
 const NAV = [
   ["/blog", "Blog"],
@@ -27,6 +32,8 @@ const {
   canonicalUrl,
   published,
   noindex = false,
+  person = false,
+  relMe,
 } = Astro.props;
 
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/u, "") || "/";
@@ -41,6 +48,15 @@ const structuredData = published && {
   image: imageUrl,
   datePublished: published.toISOString(),
   author: { "@type": "Person", name: SITE, url: Astro.site?.href },
+};
+
+const personStructuredData = person && {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE,
+  url: Astro.site?.href,
+  description,
+  sameAs: [...SAME_AS],
 };
 ---
 
@@ -58,6 +74,8 @@ const structuredData = published && {
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl ?? url} />}
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={SITE} href="/feed.xml" />
+    <link rel="alternate" type="text/plain" title={`${SITE} (for LLMs)`} href="/llms.txt" />
+    {relMe && <link rel="me" href={relMe} />}
     <meta property="og:site_name" content={SITE} />
     <meta property="og:title" content={title ?? SITE} />
     <meta property="og:description" content={description} />
@@ -71,6 +89,13 @@ const structuredData = published && {
         is:inline
         type="application/ld+json"
         set:html={JSON.stringify(structuredData).replaceAll("<", String.raw`\u003c`)}
+      />
+    )}
+    {personStructuredData && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(personStructuredData).replaceAll("<", String.raw`\u003c`)}
       />
     )}
     {import.meta.env.PROD && (
