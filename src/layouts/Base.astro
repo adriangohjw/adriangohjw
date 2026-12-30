@@ -32,16 +32,29 @@ const {
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/u, "") || "/";
 const url = new URL(path, Astro.site).href;
 const imageUrl = image === undefined ? undefined : new URL(image, Astro.site).href;
-const structuredData = published && {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: title,
-  description,
-  url,
-  image: imageUrl,
-  datePublished: published.toISOString(),
-  author: { "@type": "Person", name: SITE, url: Astro.site?.href },
-};
+const PROFILES = [
+  ["https://github.com/adriangohjw", "GitHub"],
+  ["https://www.linkedin.com/in/adriangohjw", "LinkedIn"],
+  ["https://x.com/adriangohjw", "X"],
+] as const;
+const person = { "@type": "Person", name: SITE, url: Astro.site?.href };
+const structuredData = published
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title,
+      description,
+      url,
+      image: imageUrl,
+      datePublished: published.toISOString(),
+      author: person,
+    }
+  : path === "/" && {
+      "@context": "https://schema.org",
+      ...person,
+      description: "Senior Software Engineer @ Open Government Products (OGP) since 2024",
+      sameAs: PROFILES.map(([href]) => href),
+    };
 ---
 
 <!doctype html>
@@ -121,9 +134,7 @@ const structuredData = published && {
     </main>
     <footer>
       <a href="mailto:hello@adriangohjw.com">hello@adriangohjw.com</a>
-      <a href="https://github.com/adriangohjw">GitHub</a>
-      <a href="https://www.linkedin.com/in/adriangohjw">LinkedIn</a>
-      <a href="https://x.com/adriangohjw">X</a>
+      {PROFILES.map(([href, label]) => <a href={href}>{label}</a>)}
     </footer>
     <script src="../lib/theme.ts"></script>
     <script src="../lib/search.ts"></script>

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_astro/*",
+    "/assets/*",
+    "/pagefind/*",
+    "/favicon.ico",
+    "/feed.xml",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/robots.txt",
+    "/*.md"
+  ]
+}
