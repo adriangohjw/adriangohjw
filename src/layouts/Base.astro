@@ -120,7 +120,8 @@ const structuredData = published
         Search
       </button>
       <search class="search" id="search" hidden>
-        <input type="search" aria-label="Search blog posts" placeholder="Search blog posts" autocomplete="off" />
+        <input type="search" aria-label="Search blog posts" placeholder="Search blog posts" autocomplete="off" enterkeyhint="search" />
+        <button class="search-cancel" type="button">Cancel</button>
         <div class="search-popup" hidden>
           <p class="search-status" role="status"></p>
           <ul class="search-results"></ul>

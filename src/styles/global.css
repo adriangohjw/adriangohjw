@@ -219,6 +219,10 @@ header nav {
   font: inherit;
 }
 
+.search-cancel {
+  display: none;
+}
+
 .search-popup {
   max-height: 60vh;
   overflow-y: auto;
@@ -624,15 +628,52 @@ td code {
     font-size: 0.75rem;
   }
 
+  /* Search takes over the screen, with the input at the top, clear of the on-screen keyboard. */
+  :root:has(.search:not([hidden])) {
+    overflow: hidden;
+  }
+
+  header:has(.search:not([hidden])) {
+    /* A filter here would size the fixed panel to the navbar, not the screen. */
+    backdrop-filter: none;
+
+    > :not(.search) {
+      visibility: hidden;
+    }
+  }
+
   .search:not([hidden]) {
-    top: auto;
-    bottom: calc(100% + 0.5rem);
-    /* Results sit above the input, where the on-screen keyboard cannot cover them. */
-    flex-direction: column-reverse;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .search input {
+    margin-left: 1.25rem;
+    width: auto;
+  }
+
+  .search-cancel {
+    display: block;
+    padding: 0 1.25rem 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
   }
 
   .search-popup {
-    max-height: 40vh;
+    grid-column: 1 / -1;
+    max-height: none;
+    /* The space at the end lets the last result scroll above the keyboard. */
+    padding: 0.5rem 0.5rem 50vh;
+    overscroll-behavior: contain;
   }
 
   body,

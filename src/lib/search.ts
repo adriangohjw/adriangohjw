@@ -24,6 +24,7 @@ const PAGEFIND_URL = "/pagefind/pagefind.js";
 const button = document.querySelector<HTMLElement>(".search-toggle");
 const panel = document.querySelector<HTMLElement>(".search");
 const input = document.querySelector<HTMLInputElement>(".search input");
+const cancel = document.querySelector<HTMLElement>(".search-cancel");
 const popup = document.querySelector<HTMLElement>(".search-popup");
 const status = document.querySelector<HTMLElement>(".search-status");
 const list = document.querySelector<HTMLElement>(".search-results");
@@ -136,6 +137,11 @@ const toggle = (isOpen: boolean): void => {
   }
 };
 
+const close = (): void => {
+  toggle(false);
+  button?.focus();
+};
+
 button?.removeAttribute("hidden");
 button?.addEventListener("click", () => {
   toggle(button.getAttribute("aria-expanded") !== "true");
@@ -145,8 +151,18 @@ input?.addEventListener("input", () => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && panel?.hidden === false) {
+    close();
+  }
+});
+cancel?.addEventListener("click", close);
+// Tabbing out closes search, so focus never lands behind it.
+panel?.addEventListener("focusout", ({ relatedTarget }) => {
+  if (
+    relatedTarget instanceof Node &&
+    relatedTarget !== button &&
+    !panel.contains(relatedTarget)
+  ) {
     toggle(false);
-    button?.focus();
   }
 });
 document.addEventListener("click", (event) => {
