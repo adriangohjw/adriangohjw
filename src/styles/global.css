@@ -174,10 +174,6 @@ header nav {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
   .nav-item[aria-current]::before {
     view-transition-name: nav-highlight;
   }

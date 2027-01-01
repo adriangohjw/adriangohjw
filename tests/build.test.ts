@@ -81,6 +81,23 @@ test("every URL and heading link from the Jekyll site still works", () => {
   expect(missing).toEqual([]);
 });
 
+test("every page opts in to view transitions in the HTML head", async () => {
+  const missing = (
+    await Promise.all(
+      files.map(async (file) => {
+        const html = await Bun.file(path.join(DIST, file)).text();
+        const head = html.slice(0, html.indexOf("</head>"));
+        return /<style\b[^>]*>[\s\S]*@view-transition\s*\{[\s\S]*navigation:\s*auto/u.test(
+          head,
+        )
+          ? []
+          : [file];
+      }),
+    )
+  ).flat();
+  expect(missing).toEqual([]);
+});
+
 test("robots.txt allows crawlers, opts out of AI training and lists the sitemap", async () => {
   const robots = await Bun.file(path.join(DIST, "robots.txt")).text();
   expect(robots).toContain("User-agent: *");

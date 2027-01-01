@@ -61,6 +61,14 @@ const structuredData = published
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    {/* Chrome checks this opt-in before first paint, and may not wait for the external stylesheet. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <script is:inline>
       document.documentElement.style.colorScheme = sessionStorage.getItem("theme") ?? "";
     </script>
