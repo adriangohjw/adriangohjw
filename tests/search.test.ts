@@ -1,4 +1,3 @@
-// Checks the search page in a real browser. Run `bun run build` first.
 import { expect, setDefaultTimeout, test } from "bun:test";
 
 import { box, open, view, waitFor } from "./browser";

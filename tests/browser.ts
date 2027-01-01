@@ -1,14 +1,17 @@
-// Serves the built site in dist/ to a real browser: WebKit on macOS, Chrome elsewhere.
-// Set BUN_CHROME_PATH to use Chrome on macOS too.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 const DIST = path.join(import.meta.dir, "../dist");
 const WAIT_MS = 4000;
+const JOIN_ALREADY_OPEN_CHROME = false;
 const HEADLESS_CHROME_DEFAULTS_TO_REDUCE = [
   "prefers-reduced-motion",
   "prefers-reduced-transparency",
 ];
+
+if (!existsSync(DIST)) {
+  throw new Error("dist/ is missing. Run `bun run build` first.");
+}
 
 export interface Box {
   top: number;
@@ -52,8 +55,7 @@ export const view = new Bun.WebView({
   backend: useChrome
     ? {
         type: "chrome",
-        // Starts a fresh Chrome instead of joining one that is already open.
-        url: false,
+        url: JOIN_ALREADY_OPEN_CHROME,
         // Bun loses the page when Chrome restores it from this cache.
         argv: ["--disable-features=BackForwardCache"],
       }
