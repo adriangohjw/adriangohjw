@@ -14,6 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
     "/talks",
     "/study",
     "/resume",
+    "/search",
     ...sections.flat().map((post) => postUrl(post)),
   ];
   const urls = paths.map(

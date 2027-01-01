@@ -7,8 +7,9 @@
   --underline: light-dark(#949494, #767676);
   --code: light-dark(#f5f5f5, #222);
   --link: light-dark(#0b57d0, #8ab4f8);
-  /* Keeps focused elements clear of the reading progress badge. */
-  scroll-padding-bottom: 3rem;
+  --navbar-clearance: 5rem;
+  --progress-badge-clearance: 3rem;
+  scroll-padding: var(--navbar-clearance) 0 var(--progress-badge-clearance);
 }
 
 *,
@@ -22,9 +23,13 @@
  * Text size and column width together give about 68 characters a line.
  */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   max-width: 38.5rem;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 6.5rem max(1.25rem, env(safe-area-inset-right)) 0
+    max(1.25rem, env(safe-area-inset-left));
   background: var(--bg);
   color: var(--text);
   font:
@@ -48,12 +53,17 @@ a:hover {
   outline-offset: 3px;
 }
 
+main {
+  flex: 1;
+}
+
 main:focus {
   outline: none;
 }
 
 .skip {
   position: absolute;
+  z-index: 3;
   top: 0.5rem;
   left: 0.5rem;
   padding: 0.5rem 1rem;
@@ -68,117 +78,153 @@ main:focus {
   overflow: hidden;
 }
 
-/* Header and footer */
-header,
-header nav,
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-
 header {
+  position: fixed;
+  z-index: 2;
+  top: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  --navbar-bg: color-mix(in srgb, var(--bg) 85%, transparent);
+  --navbar-shadow: 0 8px 24px -8px rgb(0 0 0 / 25%);
+  background: var(--navbar-bg);
+  box-shadow: var(--navbar-shadow);
+  backdrop-filter: blur(20px);
+}
+
+header nav {
+  display: flex;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
   align-items: center;
-  padding: 1.5rem 0;
-  margin-bottom: 2rem;
-  font-size: 1.125rem;
-}
-
-header a,
-footer a {
-  padding: 0.25rem 0;
-}
-
-header a {
-  color: inherit;
-  text-decoration: none;
-}
-
-header a:hover,
-header nav [aria-current] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-.home {
-  margin-right: auto;
-  font-weight: 650;
-}
-
-.icon {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   border: 0;
+  border-radius: 1rem;
   background: none;
-  color: inherit;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.icon[hidden] {
+.nav-item:is(:hover, [aria-current], [aria-expanded="true"]) {
+  color: var(--text);
+}
+
+.nav-item:is([aria-current], [aria-expanded="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+}
+
+.nav-item svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 37.5625rem) {
+    header {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      /* Longhands: the minifier folds the timeline into the shorthand, which browsers reject. */
+      animation-name: navbar-box;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 4rem;
+    }
+  }
+}
+
+@keyframes navbar-box {
+  to {
+    border-color: var(--line);
+    background: var(--navbar-bg);
+    box-shadow: var(--navbar-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .nav-item[aria-current]::before {
+    view-transition-name: nav-highlight;
+  }
+}
+
+::view-transition-old(root) {
   display: none;
 }
 
-.search-toggle {
-  margin-right: -1rem;
+::view-transition-new(root) {
+  animation: none;
 }
 
-.theme {
-  margin-right: -0.4rem;
+@media (min-width: 37.5625rem) and (max-height: 30rem) {
+  header {
+    position: absolute;
+  }
 }
 
-header {
-  position: relative;
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header {
+    --navbar-bg: var(--bg);
+    backdrop-filter: none;
+  }
 }
 
-.search:not([hidden]) {
-  flex: 1;
-}
-
-header:has(.search:not([hidden])) nav {
-  display: none;
-}
-
-.search input {
-  display: block;
+.search-input {
   width: 100%;
-  height: 2.25rem;
-  padding: 0 0.75rem;
+  height: 3rem;
+  padding: 0 1rem;
   border: 1px solid var(--underline);
-  border-radius: 6px;
+  border-radius: 0.75rem;
   background: var(--bg);
   color: inherit;
   font: inherit;
 }
 
-.search-popup {
-  position: absolute;
-  z-index: 1;
-  top: calc(100% - 1rem);
-  left: 0;
-  right: 0;
-  max-height: 75vh;
-  overflow-y: auto;
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg);
-}
-
 .search-status {
-  margin: 0;
-  padding: 0.25rem 0.75rem;
+  margin: 1rem 0 0.5rem;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
 .search-results {
-  margin: 0;
+  margin: 0 -0.75rem;
   padding: 0;
   list-style: none;
-  font-size: 1rem;
 }
 
 .search-results li {
@@ -199,13 +245,10 @@ header:has(.search:not([hidden])) nav {
 }
 
 .search-results a {
-  padding: 0;
+  color: inherit;
+  text-decoration: none;
   outline: none;
   font-weight: 650;
-}
-
-.search-results a:hover {
-  text-decoration: none;
 }
 
 .search-results a::after {
@@ -227,10 +270,31 @@ mark {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
   margin-top: 4rem;
   padding: 1.25rem 0 4rem;
   border-top: 1px solid var(--line);
   font-size: 1rem;
+}
+
+footer a {
+  padding: 0.25rem 0;
+}
+
+.theme {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 -0.8rem 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 /* Text */
@@ -519,8 +583,36 @@ td code {
 }
 
 @media (max-width: 37.5rem) {
+  :root {
+    scroll-padding: 1rem 0 calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  body {
+    padding-top: 2rem;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  header {
+    top: auto;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    width: min(24rem, 100% - 1.5rem);
+  }
+
+  header nav {
+    flex: 1;
+  }
+
+  .nav-item {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0;
+    font-size: 0.75rem;
+  }
+
   body,
-  header,
   .posts li,
   .siblings {
     font-size: 1.0625rem;
@@ -560,42 +652,6 @@ td code {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home {
-    flex-basis: 100%;
-  }
-
-  header {
-    column-gap: 0.5rem;
-  }
-
-  header nav {
-    gap: 0 1.125rem;
-  }
-
-  .search-toggle {
-    margin-left: auto;
-    margin-right: 0;
-  }
-
-  .search-results {
-    font-size: 0.9375rem;
-  }
-
-  .search-status,
-  .search-results p {
-    font-size: 0.8125rem;
-  }
-
-  .search:not([hidden]) {
-    order: 1;
-    flex-basis: 100%;
-    margin-top: 0.5rem;
-  }
-
-  header:has(.search:not([hidden])) nav {
-    display: flex;
-  }
-
   .siblings {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -607,13 +663,12 @@ td code {
 
   /* Email on its own row, the other links below it. */
   footer {
-    display: grid;
-    grid-template-columns: repeat(3, max-content);
+    column-gap: 1.25rem;
+    padding-bottom: 1.25rem;
   }
 
   footer a:first-child {
-    grid-column: 1 / -1;
-    justify-self: start;
+    margin-right: 50%;
   }
 
   .progress span {
@@ -621,17 +676,39 @@ td code {
   }
 }
 
-@media (max-width: 22.5rem) {
-  header {
-    column-gap: 0;
+@media (prefers-reduced-motion: no-preference) {
+  header,
+  .nav-item {
+    transition: 0.25s ease;
+    transition-property: width, min-height, gap, font-size;
   }
 
-  header nav {
-    gap: 0 0.75rem;
+  header.scrolling-down:not(:has(:focus-visible)) .nav-item {
+    gap: 0;
+    min-height: 2.75rem;
+    font-size: 0;
+  }
+}
+
+@media (max-width: 37.5rem) and (prefers-reduced-motion: no-preference) {
+  header.scrolling-down:not(:has(:focus-visible)) {
+    --icon-only-item-width: 3.25rem;
+    width: calc(5 * var(--icon-only-item-width) + 0.5rem + 2px);
+  }
+}
+
+@media (scripting: none) {
+  .theme {
+    display: none;
   }
 }
 
 @media print {
+  body {
+    display: block;
+    padding-block: 0;
+  }
+
   header,
   footer,
   .siblings,

@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Search">
+  <h1>Search</h1>
+  <search>
+    <form action="/search">
+      <input class="search-input" type="search" name="q" aria-label="Search blog posts" placeholder="Search blog posts" autocomplete="off" enterkeyhint="search" autofocus />
+    </form>
+  </search>
+  <noscript><p>Search needs JavaScript. You can browse the <a href="/blog">blog</a> instead.</p></noscript>
+  <p class="search-status" role="status"></p>
+  <ul class="search-results"></ul>
+  <script src="../lib/search.ts"></script>
+</Base>

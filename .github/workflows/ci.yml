@@ -53,7 +53,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bun run build
 
-  # URLs, heading links, sitemap, feed, internal links and basic accessibility.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

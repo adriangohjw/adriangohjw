@@ -18,13 +18,9 @@ interface Pagefind {
   ) => Promise<{ results: { data: () => Promise<SearchResult> }[] } | null>;
 }
 
-const MAX_RESULTS = 5;
 const PAGEFIND_URL = "/pagefind/pagefind.js";
 
-const button = document.querySelector<HTMLElement>(".search-toggle");
-const panel = document.querySelector<HTMLElement>(".search");
-const input = document.querySelector<HTMLInputElement>(".search input");
-const popup = document.querySelector<HTMLElement>(".search-popup");
+const input = document.querySelector<HTMLInputElement>(".search-input");
 const status = document.querySelector<HTMLElement>(".search-status");
 const list = document.querySelector<HTMLElement>(".search-results");
 
@@ -83,8 +79,7 @@ const renderResult = (result: SearchResult, query: string): HTMLElement => {
 };
 
 const show = (message: string, items: HTMLElement[] = []): void => {
-  if (popup && status && list) {
-    popup.hidden = message === "";
+  if (status && list) {
     status.textContent = message;
     list.replaceChildren(...items);
   }
@@ -93,9 +88,6 @@ const show = (message: string, items: HTMLElement[] = []): void => {
 const countMessage = (total: number): string => {
   if (total === 0) {
     return "No posts found";
-  }
-  if (total > MAX_RESULTS) {
-    return `Top ${MAX_RESULTS} of ${total} posts`;
   }
   return total === 1 ? "1 post" : `${total} posts`;
 };
@@ -113,7 +105,7 @@ const search = async (): Promise<void> => {
       return;
     }
     const results = await Promise.all(
-      found.results.slice(0, MAX_RESULTS).map((result) => result.data()),
+      found.results.map((result) => result.data()),
     );
     const isStale = query !== input?.value.trim();
     if (!isStale) {
@@ -127,34 +119,21 @@ const search = async (): Promise<void> => {
   }
 };
 
-const toggle = (isOpen: boolean): void => {
-  panel?.toggleAttribute("hidden", !isOpen);
-  button?.setAttribute("aria-expanded", String(isOpen));
-  if (isOpen) {
-    input?.focus();
-    void preloadPagefind();
-  }
+const keepQueryInUrl = (query: string): void => {
+  const url = new URL(window.location.href);
+  url.search = query === "" ? "" : new URLSearchParams({ q: query }).toString();
+  window.history.replaceState(window.history.state, "", url);
 };
 
-button?.removeAttribute("hidden");
-button?.addEventListener("click", () => {
-  toggle(button.getAttribute("aria-expanded") !== "true");
-});
-input?.addEventListener("input", () => {
-  void search();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && panel?.hidden === false) {
-    toggle(false);
-    button?.focus();
-  }
-});
-document.addEventListener("click", (event) => {
-  const isInside =
-    event.target instanceof Node &&
-    (panel?.contains(event.target) === true ||
-      button?.contains(event.target) === true);
-  if (!isInside && panel?.hidden === false) {
-    toggle(false);
-  }
-});
+if (input) {
+  input.defaultValue =
+    new URLSearchParams(window.location.search).get("q") ?? "";
+  input.addEventListener("input", () => {
+    // Safari resets the input to its default when the back button restores the page.
+    input.defaultValue = input.value;
+    keepQueryInUrl(input.value);
+    void search();
+  });
+}
+await preloadPagefind();
+await search();

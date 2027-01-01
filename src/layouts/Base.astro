@@ -9,15 +9,17 @@ interface Props {
   /** Set on posts, for social cards and structured data. */
   published?: Date;
   noindex?: boolean;
+  parentNavHref?: string;
 }
 
 const SITE = "Adrian Goh";
 const GOOGLE_ANALYTICS_ID = "G-KBNF79F1CZ";
 const NAV = [
-  ["/blog", "Blog"],
-  ["/talks", "Talks"],
-  ["/study", "Study"],
-  ["/resume", "Resume"],
+  { href: "/", label: "Home", iconPath: "M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z" },
+  { href: "/blog", label: "Blog", iconPath: "M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zm0 0V20" },
+  { href: "/talks", label: "Talks", iconPath: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" },
+  { href: "/resume", label: "Resume", iconPath: "M6 3h8l4.5 4.5V21H6zM14 3v4.5h4.5M9 12.5h6M9 16.5h6" },
+  { href: "/search", label: "Search", iconPath: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20" },
 ] as const;
 
 const {
@@ -27,6 +29,7 @@ const {
   canonicalUrl,
   published,
   noindex = false,
+  parentNavHref,
 } = Astro.props;
 
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/u, "") || "/";
@@ -61,7 +64,7 @@ const structuredData = published
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
       document.documentElement.style.colorScheme = sessionStorage.getItem("theme") ?? "";
@@ -103,31 +106,14 @@ const structuredData = published
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <a class="home" href="/" aria-current={path === "/" ? "page" : undefined}>adriangohjw</a>
       <nav aria-label="Main">
-        {NAV.map(([href, label]) => (
-          <a href={href} aria-current={path === href ? "page" : undefined}>{label}</a>
+        {NAV.map(({ href, label, iconPath }) => (
+          <a class="nav-item" href={href} title={label} aria-current={path === href ? "page" : parentNavHref === href ? "true" : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconPath} /></svg>
+            {label}
+          </a>
         ))}
       </nav>
-      <search class="search" id="search" hidden>
-        <input type="search" aria-label="Search blog posts" placeholder="Search blog posts" autocomplete="off" />
-        <div class="search-popup" hidden>
-          <p class="search-status" role="status"></p>
-          <ul class="search-results"></ul>
-        </div>
-      </search>
-      <button class="icon search-toggle" type="button" aria-label="Search" title="Search blog posts" aria-expanded="false" aria-controls="search" hidden>
-        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <circle cx="6.75" cy="6.75" r="5" />
-          <path d="m10.5 10.5 4 4" />
-        </svg>
-      </button>
-      <button class="icon theme" type="button" aria-label="Dark mode" title="Toggle dark mode" hidden>
-        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5" />
-          <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor" />
-        </svg>
-      </button>
     </header>
     <main id="main" tabindex="-1">
       <slot />
@@ -135,8 +121,15 @@ const structuredData = published
     <footer>
       <a href="mailto:hello@adriangohjw.com">hello@adriangohjw.com</a>
       {PROFILES.map(([href, label]) => <a href={href}>{label}</a>)}
+      <a href="/study" aria-current={path === "/study" ? "page" : undefined}>Study</a>
+      <button class="theme" type="button" aria-label="Dark mode" title="Toggle dark mode">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor" />
+        </svg>
+      </button>
     </footer>
+    <script src="../lib/nav.ts"></script>
     <script src="../lib/theme.ts"></script>
-    <script src="../lib/search.ts"></script>
   </body>
 </html>
