@@ -142,6 +142,16 @@ const close = (): void => {
   button?.focus();
 };
 
+const closeWhenFocusLeaves = ({ relatedTarget }: FocusEvent): void => {
+  if (
+    relatedTarget instanceof Node &&
+    relatedTarget !== button &&
+    panel?.contains(relatedTarget) === false
+  ) {
+    toggle(false);
+  }
+};
+
 button?.removeAttribute("hidden");
 button?.addEventListener("click", () => {
   toggle(button.getAttribute("aria-expanded") !== "true");
@@ -155,16 +165,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 cancel?.addEventListener("click", close);
-// Tabbing out closes search, so focus never lands behind it.
-panel?.addEventListener("focusout", ({ relatedTarget }) => {
-  if (
-    relatedTarget instanceof Node &&
-    relatedTarget !== button &&
-    !panel.contains(relatedTarget)
-  ) {
-    toggle(false);
-  }
-});
+panel?.addEventListener("focusout", closeWhenFocusLeaves);
 document.addEventListener("click", (event) => {
   const isInside =
     event.target instanceof Node &&

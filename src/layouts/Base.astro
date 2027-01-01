@@ -9,18 +9,16 @@ interface Props {
   /** Set on posts, for social cards and structured data. */
   published?: Date;
   noindex?: boolean;
-  /** The nav link to highlight on pages below it, such as "/blog" on a blog post. */
-  section?: string;
+  parentNavHref?: string;
 }
 
 const SITE = "Adrian Goh";
 const GOOGLE_ANALYTICS_ID = "G-KBNF79F1CZ";
-/** Link, label and the path of its 24px outline icon. */
 const NAV = [
-  ["/", "Home", "M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"],
-  ["/blog", "Blog", "M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zm0 0V20"],
-  ["/talks", "Talks", "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"],
-  ["/resume", "Resume", "M6 3h8l4.5 4.5V21H6zM14 3v4.5h4.5M9 12.5h6M9 16.5h6"],
+  { href: "/", label: "Home", iconPath: "M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z" },
+  { href: "/blog", label: "Blog", iconPath: "M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zm0 0V20" },
+  { href: "/talks", label: "Talks", iconPath: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" },
+  { href: "/resume", label: "Resume", iconPath: "M6 3h8l4.5 4.5V21H6zM14 3v4.5h4.5M9 12.5h6M9 16.5h6" },
 ] as const;
 
 const {
@@ -30,7 +28,7 @@ const {
   canonicalUrl,
   published,
   noindex = false,
-  section,
+  parentNavHref,
 } = Astro.props;
 
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/u, "") || "/";
@@ -108,9 +106,9 @@ const structuredData = published
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <nav aria-label="Main">
-        {NAV.map(([href, label, icon]) => (
-          <a class="nav-item" href={href} aria-current={path === href ? "page" : section === href ? "true" : undefined}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+        {NAV.map(({ href, label, iconPath }) => (
+          <a class="nav-item" href={href} aria-current={path === href ? "page" : parentNavHref === href ? "true" : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconPath} /></svg>
             {label}
           </a>
         ))}

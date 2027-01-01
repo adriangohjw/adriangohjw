@@ -7,8 +7,9 @@
   --underline: light-dark(#949494, #767676);
   --code: light-dark(#f5f5f5, #222);
   --link: light-dark(#0b57d0, #8ab4f8);
-  /* Keeps focused elements and linked headings clear of the navbar and the reading progress badge. */
-  scroll-padding: 5rem 0 3rem;
+  --navbar-clearance: 5rem;
+  --progress-badge-clearance: 3rem;
+  scroll-padding: var(--navbar-clearance) 0 var(--progress-badge-clearance);
 }
 
 *,
@@ -70,7 +71,6 @@ main:focus {
   overflow: hidden;
 }
 
-/* Navbar: a floating pill, at the top on wide screens and the bottom on phones. */
 header {
   position: fixed;
   z-index: 2;
@@ -124,7 +124,6 @@ header nav {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* See-through, because it slides over the labels between pages. */
   background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
@@ -138,7 +137,6 @@ header nav {
   stroke-linejoin: round;
 }
 
-/* At the top of the page the wide navbar has no box; it fades in on scroll. */
 @supports (animation-timeline: scroll()) {
   @media (min-width: 37.5625rem) {
     header {
@@ -160,7 +158,6 @@ header nav {
   }
 }
 
-/* The highlight slides to the new page's link; the page itself swaps at once. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -179,7 +176,6 @@ header nav {
   animation: none;
 }
 
-/* A landscape phone is too short to give up space to a fixed navbar. */
 @media (min-width: 37.5625rem) and (max-height: 30rem) {
   header {
     position: absolute;
@@ -193,7 +189,6 @@ header nav {
   }
 }
 
-/* Search opens in a panel attached to the navbar. */
 .search:not([hidden]) {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -628,7 +623,6 @@ td code {
     font-size: 0.75rem;
   }
 
-  /* Search takes over the screen, with the input at the top, clear of the on-screen keyboard. */
   :root:has(.search:not([hidden])) {
     overflow: hidden;
   }
@@ -671,8 +665,8 @@ td code {
   .search-popup {
     grid-column: 1 / -1;
     max-height: none;
-    /* The space at the end lets the last result scroll above the keyboard. */
-    padding: 0.5rem 0.5rem 50vh;
+    --on-screen-keyboard-clearance: 50vh;
+    padding: 0.5rem 0.5rem var(--on-screen-keyboard-clearance);
     overscroll-behavior: contain;
   }
 
@@ -749,7 +743,6 @@ td code {
   }
 }
 
-/* Scrolling down tucks the phone navbar in a little; see nav.ts. */
 @media (max-width: 37.5rem) and (prefers-reduced-motion: no-preference) {
   header {
     transition: width 0.25s ease;
@@ -759,7 +752,7 @@ td code {
     transition: min-height 0.25s ease;
   }
 
-  header.compact:not(:has(.search:not([hidden]))) {
+  header.scrolling-down:not(:has(.search:not([hidden]))) {
     width: min(19rem, 100% - 1.5rem);
 
     .nav-item {
