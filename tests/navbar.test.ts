@@ -134,20 +134,6 @@ test("scrolled navbar recolors when a dark system theme is toggled to light", as
   await expect(view.evaluate<string>(headerBg)).resolves.not.toBe(before);
 });
 
-test("theme toggle records the choice in a cookie", async () => {
-  await open("/", DESKTOP, "dark");
-
-  await view.evaluate(`document.querySelector("button.theme").click()`);
-
-  const theme = await view.evaluate<string>(
-    `sessionStorage.getItem("theme") ?? ""`,
-  );
-
-  const cookie = `theme=${theme}`;
-
-  await waitFor(`document.cookie.includes(${JSON.stringify(cookie)})`);
-});
-
 test("navbar sits at the top of a wide screen and gains a background on scroll", async () => {
   await open("/", DESKTOP);
 

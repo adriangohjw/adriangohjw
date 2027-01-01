@@ -37,6 +37,7 @@ const useTheme = (): Theme => {
 
     systemDark.addEventListener("change", sync);
 
+    // The back button can restore a page from before the toggle was used.
     window.addEventListener("pageshow", sync);
 
     return (): void => {
@@ -47,16 +48,7 @@ const useTheme = (): Theme => {
   }, []);
 
   const toggle = (): void => {
-    const theme = isDark === true ? "light" : "dark";
-
-    sessionStorage.setItem("theme", theme);
-
-    void cookieStore.set({
-      name: "theme",
-      value: theme,
-      path: "/",
-      sameSite: "lax",
-    });
+    sessionStorage.setItem("theme", isDark === true ? "light" : "dark");
 
     applySavedTheme();
 
