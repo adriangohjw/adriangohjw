@@ -32,10 +32,29 @@ const withoutAnalytics = new HTMLRewriter().on(
   },
 );
 
+const failingOnce = new Set<string>();
+
+export const failNextRequestFor = (pathnameEnd: string): void => {
+  failingOnce.add(pathnameEnd);
+};
+
+export const hasFailed = (pathnameEnd: string): boolean =>
+  !failingOnce.has(pathnameEnd);
+
+const shouldFail = (pathname: string): boolean => {
+  const match = [...failingOnce].find((end) => pathname.endsWith(end));
+
+  return match !== undefined && failingOnce.delete(match);
+};
+
 const server = Bun.serve({
   port: 0,
   fetch(request) {
     const pathname = decodeURI(new URL(request.url).pathname);
+
+    if (shouldFail(pathname)) {
+      return new Response("Unavailable", { status: 503 });
+    }
 
     const page = path.join(
       DIST,
