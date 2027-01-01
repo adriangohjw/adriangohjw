@@ -87,10 +87,9 @@ const Result = ({ result, query }: { result: SearchResult; query: string }) => {
   return (
     <li>
       <a href={result.url.replace(/\.html$/u, "")}>
-        {title.map(({ text, isMatch }, index) => {
+        {title.map(({ text, start, isMatch }) => {
           const Tag = isMatch ? "mark" : "span";
-          // oxlint-disable-next-line react/no-array-index-key -- words can repeat, and never move
-          return <Tag key={index}>{text}</Tag>;
+          return <Tag key={start}>{text}</Tag>;
         })}
       </a>
       {/* Pagefind escapes the text and adds only <mark>. */}

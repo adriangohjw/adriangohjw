@@ -3,18 +3,17 @@ const MIN_PREFIX_LENGTH = 3;
 export const matchTitle = (
   title: string,
   terms: string[],
-): { text: string; isMatch: boolean }[] => {
+): { text: string; start: number; isMatch: boolean }[] => {
   const wanted = terms.map((term) => term.toLowerCase());
-  return title
-    .split(/(?<word>[\p{L}\p{N}]+)/u)
-    .filter((text) => text !== "")
-    .map((text) => {
+  return [...title.matchAll(/[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu)].map(
+    ({ 0: text, index: start }) => {
       const word = text.toLowerCase();
       const isMatch = wanted.some(
         (term) =>
           word === term ||
           (term.length >= MIN_PREFIX_LENGTH && word.startsWith(term)),
       );
-      return { text, isMatch };
-    });
+      return { text, start, isMatch };
+    },
+  );
 };
