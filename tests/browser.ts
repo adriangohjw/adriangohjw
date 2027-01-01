@@ -53,10 +53,7 @@ export const view = new Bun.WebView({
   backend: useChrome ? { type: "chrome", url: false } : "webkit",
 });
 
-export const closeBrowser = async (): Promise<void> => {
-  view.close();
-  await server.stop(true);
-};
+server.unref();
 
 export const open = async (
   pathname: string,

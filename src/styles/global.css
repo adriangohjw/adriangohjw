@@ -23,6 +23,9 @@
  * Text size and column width together give about 68 characters a line.
  */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   max-width: 38.5rem;
   margin: 0 auto;
   padding: 6.5rem max(1.25rem, env(safe-area-inset-right)) 0
@@ -48,6 +51,10 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 3px;
+}
+
+main {
+  flex: 1;
 }
 
 main:focus {
@@ -83,8 +90,10 @@ header {
   padding: 0.25rem;
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 25%);
+  --navbar-bg: color-mix(in srgb, var(--bg) 85%, transparent);
+  --navbar-shadow: 0 8px 24px -8px rgb(0 0 0 / 25%);
+  background: var(--navbar-bg);
+  box-shadow: var(--navbar-shadow);
   backdrop-filter: blur(20px);
 }
 
@@ -108,6 +117,7 @@ header nav {
   font-size: 1rem;
   line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -136,6 +146,9 @@ header nav {
 @supports (animation-timeline: scroll()) {
   @media (min-width: 37.5625rem) {
     header {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
       /* Longhands: the minifier folds the timeline into the shorthand, which browsers reject. */
       animation-name: navbar-box;
       animation-timing-function: linear;
@@ -147,10 +160,10 @@ header nav {
 }
 
 @keyframes navbar-box {
-  from {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
+  to {
+    border-color: var(--line);
+    background: var(--navbar-bg);
+    box-shadow: var(--navbar-shadow);
   }
 }
 
@@ -180,29 +193,15 @@ header nav {
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   header {
-    background: var(--bg);
+    --navbar-bg: var(--bg);
     backdrop-filter: none;
   }
 }
 
-.search:not([hidden]) {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  background: var(--bg);
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 25%);
-}
-
-.search input {
+.search-input {
   width: 100%;
-  height: 2.75rem;
-  padding: 0 0.75rem;
+  height: 3rem;
+  padding: 0 1rem;
   border: 1px solid var(--underline);
   border-radius: 0.75rem;
   background: var(--bg);
@@ -210,28 +209,16 @@ header nav {
   font: inherit;
 }
 
-.search-cancel {
-  display: none;
-}
-
-.search-popup {
-  max-height: 60vh;
-  overflow-y: auto;
-  padding: 0.5rem 0;
-}
-
 .search-status {
-  margin: 0;
-  padding: 0.25rem 0.75rem;
+  margin: 1rem 0 0.5rem;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
 .search-results {
-  margin: 0;
+  margin: 0 -0.75rem;
   padding: 0;
   list-style: none;
-  font-size: 1rem;
 }
 
 .search-results li {
@@ -606,7 +593,7 @@ td code {
   }
 
   header nav {
-    flex: 4;
+    flex: 1;
   }
 
   .nav-item {
@@ -617,53 +604,6 @@ td code {
     min-height: 3rem;
     padding: 0;
     font-size: 0.75rem;
-  }
-
-  :root:has(.search:not([hidden])) {
-    overflow: hidden;
-  }
-
-  header:has(.search:not([hidden])) {
-    /* A filter here would size the fixed panel to the navbar, not the screen. */
-    backdrop-filter: none;
-
-    > :not(.search) {
-      visibility: hidden;
-    }
-  }
-
-  .search:not([hidden]) {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
-    padding: max(0.75rem, env(safe-area-inset-top)) 0 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .search input {
-    margin-left: 1.25rem;
-    width: auto;
-  }
-
-  .search-cancel {
-    display: block;
-    padding: 0 1.25rem 0 1rem;
-    border: 0;
-    background: none;
-    color: var(--link);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .search-popup {
-    grid-column: 1 / -1;
-    max-height: none;
-    --on-screen-keyboard-clearance: 50vh;
-    padding: 0.5rem 0.5rem var(--on-screen-keyboard-clearance);
-    overscroll-behavior: contain;
   }
 
   body,
@@ -706,15 +646,6 @@ td code {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .search-results {
-    font-size: 0.9375rem;
-  }
-
-  .search-status,
-  .search-results p {
-    font-size: 0.8125rem;
-  }
-
   .siblings {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -739,26 +670,28 @@ td code {
   }
 }
 
-@media (max-width: 37.5rem) and (prefers-reduced-motion: no-preference) {
-  header {
-    transition: width 0.25s ease;
-  }
-
+@media (prefers-reduced-motion: no-preference) {
+  header,
   .nav-item {
-    transition: min-height 0.25s ease;
+    transition: 0.25s ease;
+    transition-property: width, min-height, gap, font-size;
   }
 
-  header.scrolling-down:not(:has(.search:not([hidden]))) {
-    width: min(19rem, 100% - 1.5rem);
+  header.scrolling-down:not(:has(:focus-visible)) .nav-item {
+    gap: 0;
+    min-height: 2.75rem;
+    font-size: 0;
+  }
+}
 
-    .nav-item {
-      min-height: 2.75rem;
-    }
+@media (max-width: 37.5rem) and (prefers-reduced-motion: no-preference) {
+  header.scrolling-down:not(:has(:focus-visible)) {
+    --icon-only-item-width: 3.25rem;
+    width: calc(5 * var(--icon-only-item-width) + 0.5rem + 2px);
   }
 }
 
 @media (scripting: none) {
-  .search-toggle,
   .theme {
     display: none;
   }
@@ -766,6 +699,7 @@ td code {
 
 @media print {
   body {
+    display: block;
     padding-block: 0;
   }
 

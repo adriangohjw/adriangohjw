@@ -1,7 +1,7 @@
-// Checks the navbar and search in a real browser. Run `bun run build` first.
-import { afterAll, expect, setDefaultTimeout, test } from "bun:test";
+// Checks the navbar in a real browser. Run `bun run build` first.
+import { expect, setDefaultTimeout, test } from "bun:test";
 
-import { box, closeBrowser, open, view, waitFor, type Box } from "./browser";
+import { box, open, view, waitFor, type Box } from "./browser";
 
 const PHONE = [390, 844] as const;
 const SMALL_PHONE = [320, 568] as const;
@@ -11,17 +11,9 @@ const TALK = "/talks/rubysg-how-we-use-searchkick-elasticsearch";
 const MIN_TAP_SIZE = 44;
 
 setDefaultTimeout(20_000);
-afterAll(closeBrowser);
 
 const navbarWidth = `document.querySelector("header").getBoundingClientRect().width`;
-const searchIsOpen = `!document.querySelector(".search").hidden`;
-
-const searchFor = async (query: string): Promise<void> => {
-  await view.click(".search-toggle");
-  await waitFor(`document.activeElement.matches(".search input")`);
-  await view.type(query);
-  await waitFor(`document.querySelector(".search-results a")`);
-};
+const labelSize = `parseFloat(getComputedStyle(document.querySelector(".nav-item")).fontSize)`;
 
 test.each([PHONE, SMALL_PHONE])(
   "navbar sits at the bottom of a %dx%d phone with labels and room to tap",
@@ -66,15 +58,42 @@ test("navbar is complete before any script runs", async () => {
   expect(hiddenControls).toBe(0);
 });
 
-test("navbar shrinks on a phone when scrolling down and grows back when scrolling up", async () => {
-  await open("/", PHONE);
-  const { width } = await box("header");
+test.each([PHONE, SMALL_PHONE, DESKTOP])(
+  "navbar shrinks to icons on a %dx%d screen only while scrolling down",
+  async (width, height) => {
+    await open("/", [width, height]);
+    const full = await box("header");
+    await view.evaluate("scrollTo(0, 600)");
+    await waitFor(`${labelSize} === 0 && ${navbarWidth} < 275`);
+    const items = await view.evaluate<{ name: string; box: Box }[]>(
+      `[...document.querySelectorAll(".nav-item")].map((item) => ({
+        name: item.textContent.trim(),
+        box: item.getBoundingClientRect().toJSON(),
+      }))`,
+    );
+    for (const item of items) {
+      expect(item.name).not.toBe("");
+      expect(item.box.width).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
+      expect(item.box.height).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
+    }
+    await view.evaluate("scrollTo(0, 400)");
+    await waitFor(`${labelSize} >= 12 && ${navbarWidth} === ${full.width}`);
+  },
+);
+
+test("navbar has no box on a wide page too short to scroll", async () => {
+  await open("/search", DESKTOP);
+  await waitFor(
+    `!CSS.supports("animation-timeline: scroll()") || getComputedStyle(document.querySelector("header")).boxShadow === "none"`,
+  );
+});
+
+test("navbar shows its labels when a link has keyboard focus", async () => {
+  await open("/", DESKTOP);
   await view.evaluate("scrollTo(0, 600)");
-  await waitFor(`${navbarWidth} < ${width - 40}`);
-  const item = await box(".nav-item");
-  expect(item.height).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
-  await view.evaluate("scrollTo(0, 400)");
-  await waitFor(`${navbarWidth} === ${width}`);
+  await waitFor(`${labelSize} === 0`);
+  await view.evaluate(`document.querySelector(".nav-item").focus()`);
+  await waitFor(`${labelSize} >= 12`);
 });
 
 test("navbar sits at the top of a wide screen and gains a background on scroll", async () => {
@@ -91,7 +110,7 @@ test("navbar sits at the top of a wide screen and gains a background on scroll",
   }
   await view.evaluate("scrollTo(0, 600)");
   await waitFor(`!${isSeeThrough}`);
-  expect(await box("header")).toEqual(navbar);
+  expect((await box("header")).top).toBe(navbar.top);
 });
 
 test("navbar scrolls away on a landscape phone", async () => {
@@ -107,6 +126,7 @@ test.each([
   ["/blog", ["Blog", "page"]],
   [BLOG_POST, ["Blog", "true"]],
   [TALK, ["Talks", "true"]],
+  ["/search", ["Search", "page"]],
   ["/study", []],
 ])("navbar highlights the right link on %s", async (pathname, expected) => {
   await open(pathname, DESKTOP);
@@ -126,67 +146,4 @@ test("navbar does not cover a heading opened from a link", async () => {
   const heading = await box(`[id="${decodeURIComponent(hash.slice(1))}"]`);
   const navbar = await box("header");
   expect(heading.top).toBeGreaterThanOrEqual(navbar.bottom);
-});
-
-test.each([PHONE, SMALL_PHONE])(
-  "search fills a %dx%d phone, with results below the input",
-  async (width, height) => {
-    await open("/", [width, height]);
-    await searchFor("postgres");
-    expect(await box(".search")).toMatchObject({
-      top: 0,
-      left: 0,
-      width,
-      height,
-    });
-    const input = await box(".search input");
-    const results = await box(".search-results");
-    expect(input.top).toBeLessThan(50);
-    expect(results.top).toBeGreaterThanOrEqual(input.bottom);
-  },
-);
-
-test("cancelling search returns to the same place on a phone", async () => {
-  await open("/", PHONE);
-  await view.evaluate("scrollTo(0, 500)");
-  await searchFor("postgres");
-  await view.click(".search-cancel");
-  await waitFor(`!(${searchIsOpen})`);
-  expect(await view.evaluate<number>("scrollY")).toBe(500);
-  expect(
-    await view.evaluate<boolean>(
-      `document.activeElement.matches(".search-toggle")`,
-    ),
-  ).toBe(true);
-});
-
-test("search opens under the navbar on a wide screen and closes with Escape", async () => {
-  await open("/", DESKTOP);
-  await searchFor("postgres");
-  const navbar = await box("header");
-  const panel = await box(".search");
-  expect(panel.top).toBeGreaterThanOrEqual(navbar.bottom);
-  expect(panel.width).toBeLessThanOrEqual(navbar.width);
-  await view.press("Escape");
-  await waitFor(`!(${searchIsOpen})`);
-});
-
-test("search closes when focus moves to the page", async () => {
-  await open("/", PHONE);
-  await searchFor("postgres");
-  await view.evaluate(`document.querySelector("main a").focus()`);
-  await waitFor(`!(${searchIsOpen})`);
-});
-
-test("search opens the post that was tapped", async () => {
-  await open("/", PHONE);
-  await searchFor("postgres");
-  const href = await view.evaluate<string>(
-    `document.querySelector(".search-results a").href`,
-  );
-  const navigated = Promise.withResolvers<string>();
-  view.onNavigated = navigated.resolve;
-  await view.click(".search-results a");
-  expect(await navigated.promise).toBe(href);
-  view.onNavigated = null;
 });
