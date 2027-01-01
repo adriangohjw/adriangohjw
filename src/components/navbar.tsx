@@ -84,7 +84,10 @@ export const Navbar = ({ path, parentNavHref }: Props): JSX.Element => {
   };
 
   return (
-    <header className={isScrollingDown ? "scrolling-down" : undefined}>
+    <header
+      id="navbar"
+      className={isScrollingDown ? "scrolling-down" : undefined}
+    >
       <nav aria-label="Main">
         {NAV.map(({ href, label, iconPath }) => (
           <a
