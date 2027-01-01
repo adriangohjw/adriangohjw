@@ -1,3 +1,9 @@
+@property --navbar-shown {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #161616);
@@ -152,8 +158,17 @@ header nav {
 @supports (animation-timeline: scroll()) {
   @media (min-width: 37.5625rem) {
     header {
-      border-color: transparent;
-      background: transparent;
+      --navbar-shown: 0;
+      border-color: color-mix(
+        in srgb,
+        var(--line) calc(var(--navbar-shown) * 100%),
+        transparent
+      );
+      background: color-mix(
+        in srgb,
+        var(--navbar-bg) calc(var(--navbar-shown) * 100%),
+        transparent
+      );
       box-shadow: none;
       /* Longhands: the minifier folds the timeline into the shorthand, which browsers reject. */
       animation-name: navbar-box;
@@ -167,8 +182,7 @@ header nav {
 
 @keyframes navbar-box {
   to {
-    border-color: var(--line);
-    background: var(--navbar-bg);
+    --navbar-shown: 1;
     box-shadow: var(--navbar-shadow);
   }
 }
