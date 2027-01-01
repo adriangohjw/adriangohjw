@@ -19,6 +19,7 @@ const waitForPageAfter = async (
   await navigate();
   const url = await navigated.promise;
   view.onNavigated = null;
+  await waitFor(`document.readyState === "complete"`);
   return url;
 };
 

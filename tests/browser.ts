@@ -49,8 +49,15 @@ const server = Bun.serve({
 const useChrome =
   process.platform !== "darwin" || process.env["BUN_CHROME_PATH"] !== undefined;
 export const view = new Bun.WebView({
-  // `url: false` starts a fresh Chrome instead of joining one that is already open.
-  backend: useChrome ? { type: "chrome", url: false } : "webkit",
+  backend: useChrome
+    ? {
+        type: "chrome",
+        // Starts a fresh Chrome instead of joining one that is already open.
+        url: false,
+        // Bun loses the page when Chrome restores it from this cache.
+        argv: ["--disable-features=BackForwardCache"],
+      }
+    : "webkit",
 });
 
 server.unref();
