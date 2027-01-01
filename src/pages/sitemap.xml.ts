@@ -8,6 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
     getPosts("talks"),
     getPosts("study"),
   ]);
+
   const paths = [
     "/",
     "/blog",
@@ -17,9 +18,11 @@ export const GET: APIRoute = async ({ site }) => {
     "/search",
     ...sections.flat().map((post) => postUrl(post)),
   ];
+
   const urls = paths.map(
     (path) => `  <url><loc>${new URL(path, site).href}</loc></url>`,
   );
+
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

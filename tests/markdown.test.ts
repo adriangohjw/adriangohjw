@@ -5,12 +5,15 @@ import path from "node:path";
 import { onRequest } from "../functions/_middleware";
 
 const DIST = path.join(import.meta.dir, "../dist");
+const HTML_EXTENSION = /\.html$/u;
+const INDEX = /^index$/u;
 const SITE = "https://adriangohjw.com";
+
 const BROWSER_ACCEPT =
   "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
-const fetchHtml = (): Promise<Response> =>
-  Promise.resolve(
+const fetchHtml = async (): Promise<Response> =>
+  await Promise.resolve(
     new Response("<h1>HTML</h1>", {
       headers: { "Content-Type": "text/html; charset=utf-8" },
     }),
@@ -18,50 +21,58 @@ const fetchHtml = (): Promise<Response> =>
 
 const fetchAsset = async (url: string): Promise<Response> => {
   const file = Bun.file(path.join(DIST, new URL(url).pathname));
+
   return (await file.exists())
     ? new Response(file)
     : new Response("Not found", { status: 404 });
 };
 
-const negotiate = (pathname: string, accept: string): Promise<Response> =>
-  onRequest({
+const negotiate = async (pathname: string, accept: string): Promise<Response> =>
+  await onRequest({
     request: new Request(SITE + pathname, { headers: { Accept: accept } }),
     env: { ASSETS: { fetch: fetchAsset } },
     next: fetchHtml,
   });
 
-const pages = readdirSync(DIST, { recursive: true, encoding: "utf8" })
+const pages = readdirSync(DIST, { recursive: true, encoding: "utf-8" })
   .filter((file) => file.endsWith(".html") && file !== "404.html")
-  .map((file) => `/${file.replace(/\.html$/u, "").replace(/^index$/u, "")}`);
+  .map((file) => `/${file.replace(HTML_EXTENSION, "").replace(INDEX, "")}`);
 
 describe.each(pages)("%s", (page) => {
   test("is served as Markdown when requested", async () => {
     const response = await negotiate(page, "text/markdown");
+
     expect(response.headers.get("Content-Type")).toStartWith("text/markdown");
     expect(response.headers.get("Vary")).toBe("Accept");
-    expect(await response.text()).toStartWith("# ");
+
+    await expect(response.text()).resolves.toStartWith("# ");
   });
 });
 
 test.each(["", "*/*", BROWSER_ACCEPT])("'%s' gets HTML", async (accept) => {
   const response = await negotiate("/", accept);
+
   expect(response.headers.get("Content-Type")).toStartWith("text/html");
   expect(response.headers.get("Vary")).toBe("Accept");
 });
 
 test("paths without Markdown fall through", async () => {
   const response = await negotiate("/missing", "text/markdown");
-  expect(await response.text()).toBe("<h1>HTML</h1>");
+
+  await expect(response.text()).resolves.toBe("<h1>HTML</h1>");
 });
 
 test.each([BROWSER_ACCEPT, "text/markdown"])(
   "only the home page links to llms.txt for %s",
   async (accept) => {
     const home = await negotiate("/", accept);
+
     const blog = await negotiate("/blog", accept);
+
     expect(home.headers.get("Link")).toContain(
       '</llms.txt>; rel="describedby"',
     );
+
     expect(blog.headers.get("Link")).toBeNull();
   },
 );

@@ -1,8 +1,9 @@
 ---
-import Post from "../layouts/Post.astro";
+import Post from "../layouts/post.astro";
 import { postPaths } from "../lib/posts";
+import type { PostPath } from "../lib/posts";
 
-export const getStaticPaths = async () => [
+export const getStaticPaths = async (): Promise<PostPath[]> => [
   ...(await postPaths("blog")),
   ...(await postPaths("study")),
 ];

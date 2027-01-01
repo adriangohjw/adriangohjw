@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
-import { Navbar } from "../components/Navbar";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Navbar } from "../components/navbar";
+import { ThemeToggle } from "../components/theme-toggle";
 
 interface Props {
   title?: string;
@@ -30,22 +30,25 @@ const {
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/u, "") || "/";
 const url = new URL(path, Astro.site).href;
 const imageUrl = image === undefined ? undefined : new URL(image, Astro.site).href;
+
 const PROFILES = [
   ["https://github.com/adriangohjw", "GitHub"],
   ["https://www.linkedin.com/in/adriangohjw", "LinkedIn"],
   ["https://x.com/adriangohjw", "X"],
 ] as const;
+
 const person = { "@type": "Person", name: SITE, url: Astro.site?.href };
+
 const structuredData = published
   ? {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: title,
-      description,
-      url,
       image: imageUrl,
       datePublished: published.toISOString(),
       author: person,
+      description,
+      url,
     }
   : path === "/" && {
       "@context": "https://schema.org",
@@ -88,11 +91,14 @@ const structuredData = published
       <>
         <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`} />
         <script is:inline define:vars={{ id: GOOGLE_ANALYTICS_ID }}>
-          window.dataLayer = window.dataLayer || [];
+          globalThis.dataLayer ||= [];
+
           function gtag() {
-            window.dataLayer.push(arguments);
+            globalThis.dataLayer.push(arguments);
           }
+
           gtag("js", new Date());
+
           gtag("config", id);
         </script>
       </>

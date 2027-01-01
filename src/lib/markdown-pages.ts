@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import TurndownService from "turndown";
 
+const HTML_EXTENSION = /\.html$/u;
+
 const converter = new TurndownService({
   headingStyle: "atx",
   bulletListMarker: "-",
@@ -23,7 +25,7 @@ const converter = new TurndownService({
   })
   .addRule("tableCell", {
     filter: ["th", "td"],
-    replacement: (content) => `| ${content.trim().replaceAll(/\s*\n/gu, " ")} `,
+    replacement: (content) => `| ${content.trim().replaceAll(/\s+/gu, " ")} `,
   })
   .addRule("tableRow", {
     filter: "tr",
@@ -41,7 +43,14 @@ const toMarkdown = (html: string): string => {
       /data-language="(?<language>[^"]*)"><code>/gu,
       '><code class="language-$<language>">',
     );
+
   return `${converter.turndown(main)}\n`;
+};
+
+const writeMarkdown = async (source: string): Promise<void> => {
+  const html = await readFile(source, "utf-8");
+
+  await writeFile(source.replace(HTML_EXTENSION, ".md"), toMarkdown(html));
 };
 
 export const markdownPages: AstroIntegration = {
@@ -49,18 +58,15 @@ export const markdownPages: AstroIntegration = {
   hooks: {
     "astro:build:done": async ({ dir }) => {
       const root = fileURLToPath(dir);
+
       const files = await readdir(root, { recursive: true });
+
       await Promise.all(
-        files
-          .filter((file) => file.endsWith(".html") && file !== "404.html")
-          .map(async (file) => {
-            const source = path.join(root, file);
-            const html = await readFile(source, "utf8");
-            await writeFile(
-              source.replace(/\.html$/u, ".md"),
-              toMarkdown(html),
-            );
-          }),
+        files.flatMap((file) =>
+          file.endsWith(".html") && file !== "404.html"
+            ? [writeMarkdown(path.join(root, file))]
+            : [],
+        ),
       );
     },
   },

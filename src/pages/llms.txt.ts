@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 
-import { getPosts, postUrl, type Post } from "../lib/posts";
+import { getPosts, postUrl } from "../lib/posts";
+import type { Post } from "../lib/posts";
 
 const ABOUT = `# Adrian Goh
 
@@ -39,7 +40,9 @@ export const GET: APIRoute = async ({ site }) => {
     getPosts("blog"),
     getPosts("talks"),
   ]);
+
   const link = (path: string): string => new URL(path, site).href;
+
   const list = (posts: Post[]): string =>
     posts
       .map(
@@ -47,6 +50,7 @@ export const GET: APIRoute = async ({ site }) => {
           `- [${post.data.title}](${link(postUrl(post))}): ${post.data.description}`,
       )
       .join("\n");
+
   const pages = PAGES.map(
     ([path, label]) => `- [${label}](${link(path)})`,
   ).join("\n");
@@ -58,6 +62,7 @@ export const GET: APIRoute = async ({ site }) => {
     `## Talks\n\n${list(talks)}`,
     CONTACT,
   ];
+
   return new Response(sections.join("\n\n"), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
