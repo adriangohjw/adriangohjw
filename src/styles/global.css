@@ -585,6 +585,10 @@ td code {
   grid-column: 1 / -1;
 }
 
+main:has(.siblings) + footer {
+  margin-top: 1.5rem;
+}
+
 /* Reading progress */
 .progress > * {
   position: fixed;
