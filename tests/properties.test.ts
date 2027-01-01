@@ -163,4 +163,12 @@ describe("search highlights", () => {
       }),
     );
   });
+
+  test("keep the text between words in one part", () => {
+    expect(matchTitle("Hi, you", [])).toStrictEqual([
+      { text: "Hi", start: 0, isMatch: false },
+      { text: ", ", start: 2, isMatch: false },
+      { text: "you", start: 4, isMatch: false },
+    ]);
+  });
 });

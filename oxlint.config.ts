@@ -214,7 +214,7 @@ export default defineConfig({
     },
     {
       // These tools load a default export.
-      files: ["*.config.ts"],
+      files: ["*.config.{mjs,ts}"],
       rules: {
         "import/no-anonymous-default-export": "off",
         "import/no-default-export": "off",

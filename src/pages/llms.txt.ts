@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
 
-import { getPosts, postUrl } from "../lib/posts";
-import type { Post } from "../lib/posts";
+import { postUrl } from "../lib/post-details";
+import type { Post } from "../lib/post-details";
+import { getPosts } from "../lib/posts";
 
 const ABOUT = `# Adrian Goh
 

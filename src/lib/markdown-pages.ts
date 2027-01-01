@@ -60,21 +60,25 @@ const writeMarkdown = async (source: string): Promise<void> => {
   await writeFile(source.replace(HTML_EXTENSION, ".md"), toMarkdown(html));
 };
 
+export const writeMarkdownPages = async ({
+  dir,
+}: {
+  dir: URL;
+}): Promise<void> => {
+  const root = fileURLToPath(dir);
+
+  const files = await readdir(root, { recursive: true });
+
+  await Promise.all(
+    files.flatMap((file) =>
+      file.endsWith(".html") && file !== "404.html"
+        ? [writeMarkdown(path.join(root, file))]
+        : [],
+    ),
+  );
+};
+
 export const markdownPages: AstroIntegration = {
   name: "markdown-pages",
-  hooks: {
-    "astro:build:done": async ({ dir }) => {
-      const root = fileURLToPath(dir);
-
-      const files = await readdir(root, { recursive: true });
-
-      await Promise.all(
-        files.flatMap((file) =>
-          file.endsWith(".html") && file !== "404.html"
-            ? [writeMarkdown(path.join(root, file))]
-            : [],
-        ),
-      );
-    },
-  },
+  hooks: { "astro:build:done": writeMarkdownPages },
 };
