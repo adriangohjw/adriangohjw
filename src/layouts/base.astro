@@ -67,6 +67,8 @@ const structuredData = published
     <script is:inline>
       document.documentElement.style.colorScheme = sessionStorage.getItem("theme") ?? "";
     </script>
+    {/* Without this, Chrome can reveal the page before the navbar exists, so its highlight can't slide. */}
+    <link rel="expect" href="#navbar" blocking="render" />
     {/* Inline because Chrome can reveal the page before a rule in the stylesheet applies. */}
     <style is:inline media="(prefers-reduced-motion: no-preference)">
       @view-transition {
