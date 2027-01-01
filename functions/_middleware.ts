@@ -61,6 +61,8 @@ export const onRequest = async (context: Context): Promise<Response> => {
 
   response.headers.append("Vary", "Accept");
 
+  response.headers.set("Cache-Control", "no-store");
+
   if (new URL(context.request.url).pathname === "/") {
     response.headers.append(
       "Link",

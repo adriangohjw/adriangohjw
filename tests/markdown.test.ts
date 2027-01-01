@@ -54,6 +54,7 @@ test.each(["", "*/*", BROWSER_ACCEPT])("'%s' gets HTML", async (accept) => {
 
   expect(response.headers.get("Content-Type")).toStartWith("text/html");
   expect(response.headers.get("Vary")).toBe("Accept");
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
 });
 
 test("finds the quality after other parameters", async () => {
