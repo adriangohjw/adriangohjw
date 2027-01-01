@@ -6,7 +6,11 @@ export default {
   },
   ignorePatterns: [".astro", ".claude"],
   // Everything else runs at build time or in the browser, where the tests only see the built site.
-  mutate: ["functions/**/*.ts", "src/lib/**/*.ts", "!src/lib/posts.ts"],
+  mutate: [
+    "functions/**/*.ts",
+    "src/lib/**/*.ts",
+    "!src/lib/{pagefind,posts,use-search}.ts",
+  ],
   reporters: ["clear-text", "progress", "html"],
   testRunner: "command",
   thresholds: { break: 90, high: 95, low: 90 },
