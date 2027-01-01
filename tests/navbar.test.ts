@@ -114,6 +114,26 @@ test("navbar shows its labels when a link has keyboard focus", async () => {
   await waitFor(`${labelSize} >= 12`);
 });
 
+test("scrolled navbar recolors when a dark system theme is toggled to light", async () => {
+  await open("/", DESKTOP, "dark");
+
+  await view.evaluate("scrollTo(0, 600)");
+
+  const headerBg = `getComputedStyle(document.querySelector("header")).backgroundColor`;
+
+  await waitFor(`!/(?:, |\\/ )0\\)$/.test(${headerBg})`);
+
+  const before = await view.evaluate<string>(headerBg);
+
+  await view.evaluate(`document.querySelector("button.theme").click()`);
+
+  await waitFor(
+    `getComputedStyle(document.body).backgroundColor === "rgb(255, 255, 255)"`,
+  );
+
+  await expect(view.evaluate<string>(headerBg)).resolves.not.toBe(before);
+});
+
 test("navbar sits at the top of a wide screen and gains a background on scroll", async () => {
   await open("/", DESKTOP);
 

@@ -112,6 +112,7 @@ const waitForIslandsToHydrate = async (): Promise<void> => {
 export const open = async (
   pathname: string,
   [width, height]: readonly [number, number],
+  colorScheme?: "dark" | "light",
 ): Promise<void> => {
   await view.navigate("about:blank");
 
@@ -119,10 +120,15 @@ export const open = async (
 
   if (useChrome) {
     await view.cdp("Emulation.setEmulatedMedia", {
-      features: HEADLESS_CHROME_DEFAULTS_TO_REDUCE.map((name) => ({
-        name,
-        value: "no-preference",
-      })),
+      features: [
+        ...HEADLESS_CHROME_DEFAULTS_TO_REDUCE.map((name) => ({
+          name,
+          value: "no-preference",
+        })),
+        ...(colorScheme === undefined
+          ? []
+          : [{ name: "prefers-color-scheme", value: colorScheme }]),
+      ],
     });
   }
 
