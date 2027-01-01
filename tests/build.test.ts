@@ -127,6 +127,39 @@ test("the feed has an entry for every blog post", async () => {
   expect(feed.split("<item>").length - 1).toBe(posts.length);
 });
 
+const readBackLinks = async (file: string): Promise<string[]> => {
+  const hrefs: string[] = [];
+
+  await new HTMLRewriter()
+    .on(".back a, .siblings .all", {
+      element(element) {
+        hrefs.push(element.getAttribute("href") ?? "");
+      },
+    })
+    .transform(new Response(Bun.file(path.join(DIST, file))))
+    .text();
+
+  return hrefs;
+};
+
+test.each([
+  ["blog", ""],
+  ["study", ""],
+  ["talks", "/talks"],
+])("every %s post links back to its list twice", async (section, prefix) => {
+  const posts = readdirSync(
+    path.join(import.meta.dir, "../src/content", section),
+  ).map((file) => file.replaceAll(/^\d{4}-\d{2}-\d{2}-|\.md$/gu, ""));
+
+  const backLinks = await Promise.all(
+    posts.map(async (slug) => await readBackLinks(`${prefix}/${slug}.html`)),
+  );
+
+  expect(backLinks).toStrictEqual(
+    posts.map(() => [`/${section}`, `/${section}`]),
+  );
+});
+
 test("search indexes blog posts only", async () => {
   const marked = await Promise.all(
     files.map(async (file) => {
