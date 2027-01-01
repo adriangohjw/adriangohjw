@@ -11,7 +11,7 @@ const HTML_EXTENSION = /\.html$/u;
 const INDEX = /^index$/u;
 
 const UNDELAYED_THEME_SCRIPT =
-  /<script data-cfasync="false">\s*document\.documentElement\.style\.colorScheme/u;
+  /<script data-cfasync="false">[^<]*document\.documentElement\.style\.colorScheme/u;
 
 const SITE = "https://adriangohjw.com";
 
