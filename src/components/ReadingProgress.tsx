@@ -6,8 +6,7 @@ const getPercentage = (): string => {
   return `${Math.min(100, Math.round((read / total) * 100))}%`;
 };
 
-/** Reading progress: a bar and a percentage at the bottom, and in the tab title. */
-export const Progress = () => {
+export const ReadingProgress = () => {
   const [percentage, setPercentage] = useState<string>();
 
   useEffect(() => {

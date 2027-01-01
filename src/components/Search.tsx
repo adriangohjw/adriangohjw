@@ -4,7 +4,6 @@ import { matchTitle } from "../lib/title-match";
 
 interface SearchResult {
   url: string;
-  /** HTML: the post's text, escaped, with matches in <mark>. */
   excerpt: string;
   meta: { title: string };
 }
@@ -14,7 +13,6 @@ interface Pagefind {
     ranking: { metaWeights: Record<string, number> };
   }) => Promise<void>;
   init: () => Promise<void>;
-  /** Resolves to null when a newer search has replaced this one. */
   debouncedSearch: (
     query: string,
   ) => Promise<{ results: { data: () => Promise<SearchResult> }[] } | null>;
@@ -118,7 +116,8 @@ const search = async (
   try {
     const pagefind = await getPagefind();
     const found = await pagefind.debouncedSearch(query);
-    if (!found) {
+    const wasReplacedByNewerSearch = found === null;
+    if (wasReplacedByNewerSearch) {
       return;
     }
     const results = await Promise.all(

@@ -79,6 +79,9 @@ export const waitFor = async (condition: string): Promise<void> => {
   }
 };
 
+const waitForIslandsToHydrate = (): Promise<void> =>
+  waitFor(`document.querySelector("astro-island[ssr]") === null`);
+
 export const open = async (
   pathname: string,
   [width, height]: readonly [number, number],
@@ -94,8 +97,7 @@ export const open = async (
     });
   }
   await view.navigate(new URL(pathname, server.url).href);
-  // Islands can hydrate after the page has loaded. Astro removes "ssr" when they do.
-  await waitFor(`document.querySelector("astro-island[ssr]") === null`);
+  await waitForIslandsToHydrate();
 };
 
 export const box = (selector: string): Promise<Box> =>
