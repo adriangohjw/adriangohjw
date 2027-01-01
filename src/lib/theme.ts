@@ -11,7 +11,6 @@ const sync = (): void => {
 };
 
 sync();
-button?.removeAttribute("hidden");
 button?.addEventListener("click", () => {
   const isDark = button.getAttribute("aria-pressed") === "true";
   sessionStorage.setItem("theme", isDark ? "light" : "dark");

@@ -152,7 +152,6 @@ const closeWhenFocusLeaves = ({ relatedTarget }: FocusEvent): void => {
   }
 };
 
-button?.removeAttribute("hidden");
 button?.addEventListener("click", () => {
   toggle(button.getAttribute("aria-expanded") !== "true");
 });

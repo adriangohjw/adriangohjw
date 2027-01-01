@@ -111,10 +111,6 @@ header nav {
   cursor: pointer;
 }
 
-.nav-item[hidden] {
-  display: none;
-}
-
 .nav-item:is(:hover, [aria-current], [aria-expanded="true"]) {
   color: var(--text);
 }
@@ -295,7 +291,7 @@ footer a {
   padding: 0.25rem 0;
 }
 
-.theme:not([hidden]) {
+.theme {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -758,6 +754,13 @@ td code {
     .nav-item {
       min-height: 2.75rem;
     }
+  }
+}
+
+@media (scripting: none) {
+  .search-toggle,
+  .theme {
+    display: none;
   }
 }
 

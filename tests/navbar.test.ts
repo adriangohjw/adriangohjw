@@ -57,6 +57,15 @@ test.each([PHONE, SMALL_PHONE])(
   },
 );
 
+test("navbar is complete before any script runs", async () => {
+  await open("/", PHONE);
+  const hiddenControls = await view.evaluate<number>(
+    `fetch("/").then((response) => response.text()).then((html) =>
+      new DOMParser().parseFromString(html, "text/html").querySelectorAll(".nav-item[hidden], .theme[hidden]").length)`,
+  );
+  expect(hiddenControls).toBe(0);
+});
+
 test("navbar shrinks on a phone when scrolling down and grows back when scrolling up", async () => {
   await open("/", PHONE);
   const { width } = await box("header");
