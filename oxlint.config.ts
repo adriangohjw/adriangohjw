@@ -1,5 +1,13 @@
 export default {
-  plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  plugins: [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "promise",
+    "react",
+  ],
   categories: {
     correctness: "error",
     suspicious: "error",
@@ -19,6 +27,8 @@ export default {
         allow: ["**/*.css"],
       },
     ],
+    // The JSX runtime is imported automatically.
+    "react/react-in-jsx-scope": "off",
     "typescript/prefer-readonly-parameter-types": "off",
     "typescript/return-await": ["error", "in-try-catch"],
   },
