@@ -9,6 +9,10 @@ import legacyUrls from "./legacy-urls.json";
 const DIST = path.join(import.meta.dir, "../dist");
 const HTML_EXTENSION = /\.html$/u;
 const INDEX = /^index$/u;
+
+const UNDELAYED_THEME_SCRIPT =
+  /<script data-cfasync="false">\s*document\.documentElement\.style\.colorScheme/u;
+
 const SITE = "https://adriangohjw.com";
 
 interface Page {
@@ -190,3 +194,12 @@ describe.each([...pages])("%s", (url, page) => {
     expect(skipped).toStrictEqual([]);
   });
 });
+
+test.each(files)(
+  "%s keeps Cloudflare Rocket Loader from delaying the theme",
+  async (file) => {
+    const html = await Bun.file(path.join(DIST, file)).text();
+
+    expect(html).toMatch(UNDELAYED_THEME_SCRIPT);
+  },
+);
