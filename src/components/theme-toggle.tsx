@@ -37,7 +37,6 @@ const useTheme = (): Theme => {
 
     systemDark.addEventListener("change", sync);
 
-    // The back button can restore a page from before the toggle was used.
     window.addEventListener("pageshow", sync);
 
     return (): void => {
