@@ -17,13 +17,24 @@ const { title, description, date, tags, image, canonical_url: canonicalUrl } = p
 
 const { Content, headings } = await render(post);
 
+const listUrl = `/${post.collection}`;
+
+const [listName, allLabel] = {
+  blog: ["Blog", "All blog posts"],
+  study: ["Study", "All study notes"],
+  talks: ["Talks", "All talks"],
+}[post.collection];
+
 const isTalk = post.collection === "talks";
 
 // Pagefind acts on the attribute being there, whatever its value.
 const searchable = post.collection === "blog" ? "" : undefined;
 ---
 
-<Base title={title} description={description} image={image} canonicalUrl={canonicalUrl} published={date} parentNavHref={`/${post.collection}`}>
+<Base title={title} description={description} image={image} canonicalUrl={canonicalUrl} published={date} parentNavHref={listUrl}>
+  <nav class="back" aria-label="Back">
+    <a href={listUrl}><span aria-hidden="true">←</span> {listName}</a>
+  </nav>
   <article data-pagefind-body={searchable}>
     <h1 data-pagefind-meta="title" data-pagefind-ignore>{title}</h1>
     <p class="meta" data-pagefind-ignore>
@@ -50,6 +61,7 @@ const searchable = post.collection === "blog" ? "" : undefined;
   <nav class="siblings" aria-label="More posts">
     {newer && <a href={postUrl(newer)}><span class="meta">Newer</span> {newer.data.title}</a>}
     {older && <a class="older" href={postUrl(older)}><span class="meta">Older</span> {older.data.title}</a>}
+    <a class="all" href={listUrl}><span aria-hidden="true">←</span> {allLabel}</a>
   </nav>
   {!isTalk && <ReadingProgress client:idle />}
 </Base>
