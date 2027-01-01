@@ -4,12 +4,42 @@ interface Context {
   next: () => Promise<Response>;
 }
 
+const prefersMarkdown = (accept: string): boolean => {
+  const qualities = new Map(
+    accept
+      .toLowerCase()
+      .split(",")
+      .map((range) => {
+        const [type = "", ...params] = range
+          .split(";")
+          .map((part) => part.trim());
+
+        const quality = params.find((param) => param.startsWith("q="));
+
+        return [
+          type,
+          quality === undefined ? 1 : Number(quality.slice(2)),
+        ] as const;
+      }),
+  );
+
+  const markdown = qualities.get("text/markdown") ?? 0;
+
+  const html =
+    qualities.get("text/html") ??
+    qualities.get("text/*") ??
+    qualities.get("*/*") ??
+    0;
+
+  return markdown > 0 && markdown >= html;
+};
+
 const findAsset = async ({
   request,
   env,
   next,
 }: Context): Promise<Response> => {
-  if (request.headers.get("Accept")?.includes("text/markdown") === true) {
+  if (prefersMarkdown(request.headers.get("Accept") ?? "")) {
     const url = new URL(request.url);
 
     url.pathname = `${url.pathname === "/" ? "/index" : url.pathname}.md`;
