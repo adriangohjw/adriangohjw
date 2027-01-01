@@ -2,6 +2,9 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
+const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-/u;
+const MD_EXTENSION = /\.md$/u;
+
 const posts = (name: string) =>
   defineCollection({
     loader: glob({
@@ -9,7 +12,7 @@ const posts = (name: string) =>
       pattern: "*.md",
       // 2024-07-02-some-title.md is served as /some-title
       generateId: ({ entry }) =>
-        entry.replace(/^\d{4}-\d{2}-\d{2}-/u, "").replace(/\.md$/u, ""),
+        entry.replace(DATE_PREFIX, "").replace(MD_EXTENSION, ""),
     }),
     schema: z.object({
       title: z.string(),

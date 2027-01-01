@@ -4,6 +4,7 @@ import path from "node:path";
 const DIST = path.join(import.meta.dir, "../dist");
 const WAIT_MS = 4000;
 const JOIN_ALREADY_OPEN_CHROME = false;
+
 const HEADLESS_CHROME_DEFAULTS_TO_REDUCE = [
   "prefers-reduced-motion",
   "prefers-reduced-transparency",
@@ -35,14 +36,18 @@ const server = Bun.serve({
   port: 0,
   fetch(request) {
     const pathname = decodeURI(new URL(request.url).pathname);
+
     const page = path.join(
       DIST,
       pathname === "/" ? "index.html" : `${pathname}.html`,
     );
+
     if (existsSync(page)) {
       return withoutAnalytics.transform(new Response(Bun.file(page)));
     }
+
     const asset = path.join(DIST, pathname);
+
     return existsSync(asset)
       ? new Response(Bun.file(asset))
       : new Response("Not found", { status: 404 });
@@ -50,7 +55,8 @@ const server = Bun.serve({
 });
 
 const useChrome =
-  process.platform !== "darwin" || process.env["BUN_CHROME_PATH"] !== undefined;
+  process.platform !== "darwin" || process.env.BUN_CHROME_PATH !== undefined;
+
 export const view = new Bun.WebView({
   backend: useChrome
     ? {
@@ -74,13 +80,15 @@ export const waitFor = async (condition: string): Promise<void> => {
     };
     check();
   })`);
+
   if (!isMet) {
     throw new Error(`Timed out waiting for: ${condition}`);
   }
 };
 
-const waitForIslandsToHydrate = (): Promise<void> =>
-  waitFor(`document.querySelector("astro-island[ssr]") === null`);
+const waitForIslandsToHydrate = async (): Promise<void> => {
+  await waitFor(`document.querySelector("astro-island[ssr]") === null`);
+};
 
 export const open = async (
   pathname: string,
@@ -88,6 +96,7 @@ export const open = async (
 ): Promise<void> => {
   await view.navigate("about:blank");
   await view.resize(width, height);
+
   if (useChrome) {
     await view.cdp("Emulation.setEmulatedMedia", {
       features: HEADLESS_CHROME_DEFAULTS_TO_REDUCE.map((name) => ({
@@ -96,11 +105,12 @@ export const open = async (
       })),
     });
   }
+
   await view.navigate(new URL(pathname, server.url).href);
   await waitForIslandsToHydrate();
 };
 
-export const box = (selector: string): Promise<Box> =>
-  view.evaluate<Box>(
+export const box = async (selector: string): Promise<Box> =>
+  await view.evaluate<Box>(
     `document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`,
   );

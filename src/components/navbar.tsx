@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 
 const MIN_SCROLL = 8;
+
 const NAV = [
   {
     href: "/",
@@ -48,15 +49,19 @@ const useIsScrollingDown = (): boolean => {
   // Runs during hydration. useEffect would wait for a paint and miss scrolling before it.
   useLayoutEffect(() => {
     let lastY = window.scrollY;
+
     const onScroll = (): void => {
       const y = getScrollYWithoutOverscroll();
       const isAtEnd = y === 0 || y >= getMaxScrollY() - 1;
+
       if (isAtEnd || Math.abs(y - lastY) >= MIN_SCROLL) {
         setIsScrollingDown(!isAtEnd && y > lastY);
         lastY = y;
       }
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       window.removeEventListener("scroll", onScroll);
     };
@@ -72,6 +77,7 @@ export const Navbar = ({ path, parentNavHref }: Props) => {
     if (href === path) {
       return "page";
     }
+
     return href === parentNavHref ? "true" : undefined;
   };
 

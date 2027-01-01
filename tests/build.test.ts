@@ -7,6 +7,8 @@ import { matchTitle } from "../src/lib/title-match";
 import legacyUrls from "./legacy-urls.json";
 
 const DIST = path.join(import.meta.dir, "../dist");
+const HTML_EXTENSION = /\.html$/u;
+const INDEX = /^index$/u;
 const SITE = "https://adriangohjw.com";
 
 interface Page {
@@ -18,13 +20,16 @@ interface Page {
 
 const readPage = async (file: string): Promise<Page> => {
   const page: Page = { ids: new Set(), links: [], headings: [], problems: [] };
+
   const rewriter = new HTMLRewriter()
     .on("[id]", {
       element(element) {
         const id = element.getAttribute("id") ?? "";
+
         if (page.ids.has(id)) {
           page.problems.push(`duplicate id: ${id}`);
         }
+
         page.ids.add(id);
       },
     })
@@ -54,17 +59,21 @@ const readPage = async (file: string): Promise<Page> => {
         }
       },
     });
+
   await rewriter
     .transform(new Response(Bun.file(path.join(DIST, file))))
     .text();
+
   return page;
 };
 
-const files = readdirSync(DIST, { recursive: true, encoding: "utf8" }).filter(
+const files = readdirSync(DIST, { recursive: true, encoding: "utf-8" }).filter(
   (file) => file.endsWith(".html"),
 );
+
 const toUrl = (file: string): string =>
-  `/${file.replace(/\.html$/u, "").replace(/^index$/u, "")}`;
+  `/${file.replace(HTML_EXTENSION, "").replace(INDEX, "")}`;
+
 const pages = new Map(
   await Promise.all(
     files.map(async (file) => [toUrl(file), await readPage(file)] as const),
@@ -74,10 +83,12 @@ const pages = new Map(
 test("every URL and heading link from the Jekyll site still works", () => {
   const missing = Object.entries(legacyUrls).flatMap(([url, ids]) => {
     const page = pages.get(url);
+
     return page
       ? ids.filter((id) => !page.ids.has(id)).map((id) => `${url}#${id}`)
       : [url];
   });
+
   expect(missing).toEqual([]);
 });
 
@@ -92,9 +103,12 @@ test("robots.txt allows crawlers, opts out of AI training and lists the sitemap"
 
 test("the sitemap lists every page except the 404 page", async () => {
   const sitemap = await Bun.file(path.join(DIST, "sitemap.xml")).text();
-  const listed = [...sitemap.matchAll(/<loc>(?<url>[^<]+)<\/loc>/gu)].map(
-    (match) => new URL(match.groups?.["url"] ?? "").pathname,
+
+  const listed = Array.from(
+    sitemap.matchAll(/<loc>(?<url>[^<]+)<\/loc>/gu),
+    (match) => new URL(match.groups?.url ?? "").pathname,
   );
+
   const expected = [...pages.keys()].filter((url) => url !== "/404");
   expect(listed.toSorted()).toEqual(expected.toSorted());
 });
@@ -109,12 +123,15 @@ test("search indexes blog posts only", async () => {
   const marked = await Promise.all(
     files.map(async (file) => {
       const html = await Bun.file(path.join(DIST, file)).text();
+
       return html.includes("data-pagefind-body") ? [toUrl(file).slice(1)] : [];
     }),
   );
+
   const posts = readdirSync(
     path.join(import.meta.dir, "../src/content/blog"),
   ).map((file) => file.replaceAll(/^\d{4}-\d{2}-\d{2}-|\.md$/gu, ""));
+
   expect(marked.flat().toSorted()).toEqual(posts.toSorted());
 
   const index = Bun.file(path.join(DIST, "pagefind/pagefind-entry.json"));
@@ -139,16 +156,22 @@ describe.each([...pages])("%s", (url, page) => {
   test("has no broken internal links", () => {
     const broken = page.links.filter((link) => {
       const target = new URL(link, SITE + url);
+
       if (target.origin !== SITE) {
         return false;
       }
+
       const targetPage = pages.get(target.pathname);
+
       if (!targetPage) {
         return !existsSync(path.join(DIST, decodeURI(target.pathname)));
       }
+
       const id = decodeURIComponent(target.hash.slice(1));
+
       return id !== "" && !targetPage.ids.has(id);
     });
+
     expect(broken).toEqual([]);
   });
 
@@ -156,6 +179,7 @@ describe.each([...pages])("%s", (url, page) => {
     const skipped = page.headings.filter(
       (level, index) => level > (page.headings[index - 1] ?? 0) + 1,
     );
+
     expect(page.problems).toEqual([]);
     expect(page.headings.filter((level) => level === 1)).toHaveLength(1);
     expect(skipped).toEqual([]);

@@ -1,11 +1,14 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 
 export type Section = "blog" | "study" | "talks";
+
 export type Post = CollectionEntry<Section>;
 
 /** All posts in a section, newest first. */
 export const getPosts = async (section: Section): Promise<Post[]> => {
   const posts: Post[] = await getCollection(section);
+
   return posts.toSorted(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
   );
@@ -23,13 +26,15 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 export const formatDate = (date: Date): string => dateFormat.format(date);
 
 const WORDS_PER_MINUTE = 200;
+const WHITESPACE = /\s+/u;
 
 export const readingMinutes = (text: string): number =>
-  Math.ceil(text.trim().split(/\s+/u).length / WORDS_PER_MINUTE);
+  Math.ceil(text.trim().split(WHITESPACE).length / WORDS_PER_MINUTE);
 
 /** getStaticPaths entries for a section, with the neighbouring posts. */
 export const postPaths = async (section: Section) => {
   const posts = await getPosts(section);
+
   return posts.map((post, index) => ({
     params: { slug: post.id },
     props: { post, newer: posts[index - 1], older: posts[index + 1] },

@@ -9,6 +9,7 @@ const applySavedTheme = (): void => {
 
 const isSavedOrSystemThemeDark = (): boolean => {
   const saved = sessionStorage.getItem("theme");
+
   return saved === null
     ? window.matchMedia(SYSTEM_DARK).matches
     : saved === "dark";
@@ -22,11 +23,13 @@ export const ThemeToggle = () => {
       applySavedTheme();
       setIsDark(isSavedOrSystemThemeDark());
     };
+
     const systemDark = window.matchMedia(SYSTEM_DARK);
     sync();
     systemDark.addEventListener("change", sync);
     // The back button can restore a page from before the toggle was used.
     window.addEventListener("pageshow", sync);
+
     return () => {
       systemDark.removeEventListener("change", sync);
       window.removeEventListener("pageshow", sync);

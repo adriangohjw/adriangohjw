@@ -1,9 +1,10 @@
 ---
 import { render } from "astro:content";
 
-import { ReadingProgress } from "../components/ReadingProgress";
-import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
-import Base from "./Base.astro";
+import { ReadingProgress } from "../components/reading-progress";
+import { formatDate, postUrl, readingMinutes } from "../lib/posts";
+import type { Post } from "../lib/posts";
+import Base from "./base.astro";
 
 interface Props {
   post: Post;
@@ -15,6 +16,7 @@ const { post, newer, older } = Astro.props;
 const { title, description, date, tags, image, canonical_url: canonicalUrl } = post.data;
 const { Content, headings } = await render(post);
 const isTalk = post.collection === "talks";
+
 // Pagefind acts on the attribute being there, whatever its value.
 const searchable = post.collection === "blog" ? "" : undefined;
 ---

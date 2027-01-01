@@ -19,6 +19,7 @@ interface Pagefind {
 }
 
 const PAGEFIND_URL = "/pagefind/pagefind.js";
+const HTML_EXTENSION = /\.html$/u;
 
 let loading: Promise<Pagefind> | undefined;
 
@@ -32,17 +33,21 @@ const load = async (): Promise<Pagefind> => {
     /* @vite-ignore */
     PAGEFIND_URL
   );
+
   if (!isPagefind(pagefind)) {
     throw new TypeError(`${PAGEFIND_URL} is not Pagefind`);
   }
+
   await pagefind.options({ ranking: { metaWeights: { title: 10 } } });
   await pagefind.init();
+
   return pagefind;
 };
 
-const getPagefind = (): Promise<Pagefind> => {
+const getPagefind = async (): Promise<Pagefind> => {
   loading ??= load();
-  return loading;
+
+  return await loading;
 };
 
 const preloadPagefind = async (): Promise<void> => {
@@ -53,6 +58,7 @@ const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 
 const markedWords = (html: string): string[] => {
   const excerpt = new DOMParser().parseFromString(html, "text/html");
+
   return [...excerpt.querySelectorAll("mark")].flatMap((mark) =>
     words(mark.textContent),
   );
@@ -62,6 +68,7 @@ const countMessage = (total: number): string => {
   if (total === 0) {
     return "No posts found";
   }
+
   return total === 1 ? "1 post" : `${total} posts`;
 };
 
@@ -82,15 +89,17 @@ const Result = ({ result, query }: { result: SearchResult; query: string }) => {
     ...words(query),
     ...markedWords(result.excerpt),
   ]);
+
   return (
     <li>
-      <a href={result.url.replace(/\.html$/u, "")}>
+      <a href={result.url.replace(HTML_EXTENSION, "")}>
         {title.map(({ text, start, isMatch }) => {
           const Tag = isMatch ? "mark" : "span";
+
           return <Tag key={start}>{text}</Tag>;
         })}
       </a>
-      {/* Pagefind escapes the text and adds only <mark>. */}
+      {/* oxlint-disable-next-line react/no-danger -- Pagefind escapes the text and adds only <mark>. */}
       <p dangerouslySetInnerHTML={{ __html: result.excerpt }} />
     </li>
   );
@@ -109,21 +118,28 @@ const search = async (
   show: (shown: Shown) => void,
 ): Promise<void> => {
   const query = input.value.trim();
+
   if (query === "") {
     show(NOTHING);
+
     return;
   }
+
   try {
     const pagefind = await getPagefind();
     const found = await pagefind.debouncedSearch(query);
     const wasReplacedByNewerSearch = found === null;
+
     if (wasReplacedByNewerSearch) {
       return;
     }
+
     const results = await Promise.all(
-      found.results.map((result) => result.data()),
+      found.results.map(async (result) => await result.data()),
     );
+
     const isStale = query !== input.value.trim();
+
     if (!isStale) {
       show({ message: countMessage(results.length), query, results });
     }
@@ -141,13 +157,17 @@ const useSearch = () => {
       // Unlike setting value, this keeps text typed before hydration.
       const linkedQuery =
         new URLSearchParams(window.location.search).get("q") ?? "";
+
       input.defaultValue = linkedQuery;
+
       if (input.value !== linkedQuery) {
         keepQuery(input);
       }
+
       await preloadPagefind();
       await search(input, setShown);
     };
+
     if (inputRef.current) {
       void start(inputRef.current);
     }
@@ -155,6 +175,7 @@ const useSearch = () => {
 
   const onInput = (): void => {
     const input = inputRef.current;
+
     if (input) {
       keepQuery(input);
       void search(input, setShown);
@@ -186,9 +207,7 @@ export const Search = () => {
           />
         </form>
       </search>
-      <p className="search-status" role="status">
-        {message}
-      </p>
+      <output className="search-status">{message}</output>
       <ul className="search-results">
         {results.map((result) => (
           <Result key={result.url} result={result} query={query} />

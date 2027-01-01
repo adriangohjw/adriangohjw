@@ -5,7 +5,8 @@ import { getPosts, postUrl } from "../lib/posts";
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts("blog");
-  return rss({
+
+  return await rss({
     title: "Adrian Goh",
     description: "Blog posts by Adrian Goh",
     site: site ?? "",

@@ -1,6 +1,7 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
 
-import { box, open, view, waitFor, type Box } from "./browser";
+import { box, open, view, waitFor } from "./browser";
+import type { Box } from "./browser";
 
 const PHONE = [390, 844] as const;
 const SMALL_PHONE = [320, 568] as const;
@@ -30,6 +31,7 @@ test.each([PHONE, SMALL_PHONE])(
       box: item.getBoundingClientRect().toJSON(),
       overflows: item.scrollWidth > item.clientWidth,
     }))`);
+
     expect(items.map(({ label }) => label)).toEqual([
       "Home",
       "Blog",
@@ -37,6 +39,7 @@ test.each([PHONE, SMALL_PHONE])(
       "Resume",
       "Search",
     ]);
+
     for (const item of items) {
       expect(item.fontSize).toBeGreaterThanOrEqual(12);
       expect(item.box.width).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
@@ -50,10 +53,12 @@ test.each([PHONE, SMALL_PHONE])(
 
 test("navbar is complete before any script runs", async () => {
   await open("/", PHONE);
+
   const hiddenControls = await view.evaluate<number>(
     `fetch("/").then((response) => response.text()).then((html) =>
       new DOMParser().parseFromString(html, "text/html").querySelectorAll(".nav-item[hidden], .theme[hidden]").length)`,
   );
+
   expect(hiddenControls).toBe(0);
 });
 
@@ -64,17 +69,20 @@ test.each([PHONE, SMALL_PHONE, DESKTOP])(
     const full = await box("header");
     await view.evaluate("scrollTo(0, 600)");
     await waitFor(`${labelSize} === 0 && ${navbarWidth} < 275`);
+
     const items = await view.evaluate<{ name: string; box: Box }[]>(
       `[...document.querySelectorAll(".nav-item")].map((item) => ({
         name: item.textContent.trim(),
         box: item.getBoundingClientRect().toJSON(),
       }))`,
     );
+
     for (const item of items) {
       expect(item.name).not.toBe("");
       expect(item.box.width).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
       expect(item.box.height).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
     }
+
     await view.evaluate("scrollTo(0, 400)");
     await waitFor(`${labelSize} >= 12 && ${navbarWidth} === ${full.width}`);
   },
@@ -101,15 +109,19 @@ test("navbar sits at the top of a wide screen and gains a background on scroll",
   expect(navbar.bottom).toBeLessThan(100);
 
   const isSeeThrough = `/(?:, |\\/ )0\\)$/.test(getComputedStyle(document.querySelector("header")).backgroundColor)`;
+
   const supportsFade = await view.evaluate<boolean>(
     `CSS.supports("animation-timeline: scroll()")`,
   );
+
   if (supportsFade) {
     await waitFor(isSeeThrough);
   }
+
   await view.evaluate("scrollTo(0, 600)");
   await waitFor(`!${isSeeThrough}`);
-  expect((await box("header")).top).toBe(navbar.top);
+  const scrolled = await box("header");
+  expect(scrolled.top).toBe(navbar.top);
 });
 
 test("navbar scrolls away on a landscape phone", async () => {
@@ -129,17 +141,21 @@ test.each([
   ["/study", []],
 ])("navbar highlights the right link on %s", async (pathname, expected) => {
   await open(pathname, DESKTOP);
+
   const current = await view.evaluate<string[]>(
     `[...document.querySelectorAll("header [aria-current]")].flatMap((link) => [link.textContent.trim(), link.getAttribute("aria-current")])`,
   );
+
   expect(current).toEqual(expected);
 });
 
 test("navbar does not cover a heading opened from a link", async () => {
   await open(BLOG_POST, DESKTOP);
+
   const hash = await view.evaluate<string>(
     `[...document.querySelectorAll(".contents a")].at(1).hash`,
   );
+
   await view.evaluate(`void (location.hash = ${JSON.stringify(hash)})`);
   await waitFor("scrollY > 0");
   const heading = await box(`[id="${decodeURIComponent(hash.slice(1))}"]`);
