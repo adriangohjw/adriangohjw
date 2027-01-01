@@ -48,7 +48,16 @@ const useTheme = (): Theme => {
   }, []);
 
   const toggle = (): void => {
-    sessionStorage.setItem("theme", isDark === true ? "light" : "dark");
+    const theme = isDark === true ? "light" : "dark";
+
+    sessionStorage.setItem("theme", theme);
+
+    void cookieStore.set({
+      name: "theme",
+      value: theme,
+      path: "/",
+      sameSite: "lax",
+    });
 
     applySavedTheme();
 
