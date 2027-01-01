@@ -1,4 +1,3 @@
-// Checks rules that must hold for any input. A failure prints the seed and path that replay it.
 import { describe, expect, test } from "bun:test";
 
 import {
