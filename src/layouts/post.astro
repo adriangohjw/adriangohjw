@@ -14,7 +14,9 @@ interface Props {
 
 const { post, newer, older } = Astro.props;
 const { title, description, date, tags, image, canonical_url: canonicalUrl } = post.data;
+
 const { Content, headings } = await render(post);
+
 const isTalk = post.collection === "talks";
 
 // Pagefind acts on the attribute being there, whatever its value.

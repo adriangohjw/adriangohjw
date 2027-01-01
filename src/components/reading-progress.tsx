@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { JSX } from "react";
 
 const getPercentage = (): string => {
   const read = window.scrollY + window.innerHeight;
@@ -7,7 +8,7 @@ const getPercentage = (): string => {
   return `${Math.min(100, Math.round((read / total) * 100))}%`;
 };
 
-export const ReadingProgress = () => {
+export const ReadingProgress = (): JSX.Element => {
   const [percentage, setPercentage] = useState<string>();
 
   useEffect(() => {
@@ -15,6 +16,7 @@ export const ReadingProgress = () => {
 
     const update = (): void => {
       const current = getPercentage();
+
       setPercentage(current);
 
       if (window.scrollY > 0) {
@@ -23,13 +25,18 @@ export const ReadingProgress = () => {
     };
 
     update();
-    window.addEventListener("load", update);
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, { passive: true });
 
-    return () => {
+    window.addEventListener("load", update);
+
+    window.addEventListener("resize", update);
+
+    window.addEventListener("scroll", update);
+
+    return (): void => {
       window.removeEventListener("load", update);
+
       window.removeEventListener("resize", update);
+
       window.removeEventListener("scroll", update);
     };
   }, []);

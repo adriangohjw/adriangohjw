@@ -41,31 +41,38 @@ const pages = readdirSync(DIST, { recursive: true, encoding: "utf-8" })
 describe.each(pages)("%s", (page) => {
   test("is served as Markdown when requested", async () => {
     const response = await negotiate(page, "text/markdown");
+
     expect(response.headers.get("Content-Type")).toStartWith("text/markdown");
     expect(response.headers.get("Vary")).toBe("Accept");
-    expect(await response.text()).toStartWith("# ");
+
+    await expect(response.text()).resolves.toStartWith("# ");
   });
 });
 
 test.each(["", "*/*", BROWSER_ACCEPT])("'%s' gets HTML", async (accept) => {
   const response = await negotiate("/", accept);
+
   expect(response.headers.get("Content-Type")).toStartWith("text/html");
   expect(response.headers.get("Vary")).toBe("Accept");
 });
 
 test("paths without Markdown fall through", async () => {
   const response = await negotiate("/missing", "text/markdown");
-  expect(await response.text()).toBe("<h1>HTML</h1>");
+
+  await expect(response.text()).resolves.toBe("<h1>HTML</h1>");
 });
 
 test.each([BROWSER_ACCEPT, "text/markdown"])(
   "only the home page links to llms.txt for %s",
   async (accept) => {
     const home = await negotiate("/", accept);
+
     const blog = await negotiate("/blog", accept);
+
     expect(home.headers.get("Link")).toContain(
       '</llms.txt>; rel="describedby"',
     );
+
     expect(blog.headers.get("Link")).toBeNull();
   },
 );

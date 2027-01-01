@@ -1,6 +1,6 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
 
-import { box, open, view, waitFor } from "./browser";
+import { box, open, view, waitFor, waitForPageAfter } from "./browser";
 
 const PHONE = [390, 844] as const;
 const DESKTOP = [1280, 800] as const;
@@ -14,19 +14,6 @@ const nextPaint = `new Promise((resolve) => {
   requestAnimationFrame(() => requestAnimationFrame(resolve));
 })`;
 
-const waitForPageAfter = async (
-  navigate: () => Promise<void>,
-): Promise<string> => {
-  const navigated = Promise.withResolvers<string>();
-  view.onNavigated = navigated.resolve;
-  await navigate();
-  const url = await navigated.promise;
-  view.onNavigated = null;
-  await waitFor(`document.readyState === "complete"`);
-
-  return url;
-};
-
 test.each([PHONE, DESKTOP])(
   "search opens from the navbar at %dx%d, ready to type",
   async (width, height) => {
@@ -37,15 +24,22 @@ test.each([PHONE, DESKTOP])(
     });
 
     expect(new URL(url).pathname).toBe("/search");
+
     await waitFor(`document.activeElement?.matches(".search-input")`);
+
     await view.type("postgres");
+
     await waitFor(resultsAreShown);
-    expect(await view.evaluate<string>("location.search")).toBe("?q=postgres");
-    expect(
-      await view.evaluate<number>(
+
+    await expect(view.evaluate<string>("location.search")).resolves.toBe(
+      "?q=postgres",
+    );
+
+    await expect(
+      view.evaluate<number>(
         "document.documentElement.scrollWidth - innerWidth",
       ),
-    ).toBeLessThanOrEqual(0);
+    ).resolves.toBeLessThanOrEqual(0);
   },
 );
 
@@ -56,6 +50,7 @@ test.each(["opened from a link", "typed"])(
 
     if (source === "typed") {
       await waitFor(`document.activeElement?.matches(".search-input")`);
+
       await view.type("postgres");
     }
 
@@ -66,10 +61,13 @@ test.each(["opened from a link", "typed"])(
     });
 
     expect(new URL(url).pathname).not.toBe("/search");
+
     await waitForPageAfter(async () => {
       await view.goBack();
     });
+
     await view.evaluate(nextPaint);
+
     await waitFor(
       `document.querySelector(".search-input")?.value === "postgres" && ${resultsAreShown}`,
     );
@@ -78,20 +76,25 @@ test.each(["opened from a link", "typed"])(
 
 test("search says when nothing matches", async () => {
   await open("/search?q=zzqqxx", DESKTOP);
+
   await waitFor(`${statusText} === "No posts found"`);
-  expect(await view.evaluate<boolean>(resultsAreShown)).toBe(false);
+
+  await expect(view.evaluate<boolean>(resultsAreShown)).resolves.toBe(false);
 });
 
 test.each([PHONE, DESKTOP])(
   "search keeps the footer at the bottom of an empty %dx%d page",
   async (width, height) => {
     await open("/search", [width, height]);
+
     const footer = await box("footer");
+
     expect(footer.bottom).toBeGreaterThan(height - 100);
-    expect(
-      await view.evaluate<number>(
+
+    await expect(
+      view.evaluate<number>(
         "document.documentElement.scrollHeight - innerHeight",
       ),
-    ).toBe(0);
+    ).resolves.toBe(0);
   },
 );

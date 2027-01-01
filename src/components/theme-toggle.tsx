@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { JSX } from "react";
 
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 
@@ -11,36 +12,54 @@ const isSavedOrSystemThemeDark = (): boolean => {
   const saved = sessionStorage.getItem("theme");
 
   return saved === null
-    ? window.matchMedia(SYSTEM_DARK).matches
+    ? globalThis.matchMedia(SYSTEM_DARK).matches
     : saved === "dark";
 };
 
-export const ThemeToggle = () => {
+interface Theme {
+  isDark: boolean | undefined;
+  toggle: () => void;
+}
+
+const useTheme = (): Theme => {
   const [isDark, setIsDark] = useState<boolean>();
 
   useEffect(() => {
     const sync = (): void => {
       applySavedTheme();
+
       setIsDark(isSavedOrSystemThemeDark());
     };
 
-    const systemDark = window.matchMedia(SYSTEM_DARK);
+    const systemDark = globalThis.matchMedia(SYSTEM_DARK);
+
     sync();
+
     systemDark.addEventListener("change", sync);
+
     // The back button can restore a page from before the toggle was used.
     window.addEventListener("pageshow", sync);
 
-    return () => {
+    return (): void => {
       systemDark.removeEventListener("change", sync);
+
       window.removeEventListener("pageshow", sync);
     };
   }, []);
 
   const toggle = (): void => {
     sessionStorage.setItem("theme", isDark === true ? "light" : "dark");
+
     applySavedTheme();
+
     setIsDark(isSavedOrSystemThemeDark());
   };
+
+  return { isDark, toggle };
+};
+
+export const ThemeToggle = (): JSX.Element => {
+  const { isDark, toggle } = useTheme();
 
   return (
     <button

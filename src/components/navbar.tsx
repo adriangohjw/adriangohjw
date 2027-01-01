@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from "react";
+import type { JSX } from "react";
 
 const MIN_SCROLL = 8;
 
@@ -33,8 +34,8 @@ const NAV = [
 ] as const;
 
 interface Props {
-  path: string;
-  parentNavHref?: string | undefined;
+  readonly path: string;
+  readonly parentNavHref?: string | undefined;
 }
 
 const getMaxScrollY = (): number =>
@@ -51,18 +52,19 @@ const useIsScrollingDown = (): boolean => {
     let lastY = window.scrollY;
 
     const onScroll = (): void => {
-      const y = getScrollYWithoutOverscroll();
-      const isAtEnd = y === 0 || y >= getMaxScrollY() - 1;
+      const scrollY = getScrollYWithoutOverscroll();
+      const isAtEnd = scrollY === 0 || scrollY >= getMaxScrollY() - 1;
 
-      if (isAtEnd || Math.abs(y - lastY) >= MIN_SCROLL) {
-        setIsScrollingDown(!isAtEnd && y > lastY);
-        lastY = y;
+      if (isAtEnd || Math.abs(scrollY - lastY) >= MIN_SCROLL) {
+        setIsScrollingDown(!isAtEnd && scrollY > lastY);
+
+        lastY = scrollY;
       }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll);
 
-    return () => {
+    return (): void => {
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
@@ -70,7 +72,7 @@ const useIsScrollingDown = (): boolean => {
   return isScrollingDown;
 };
 
-export const Navbar = ({ path, parentNavHref }: Props) => {
+export const Navbar = ({ path, parentNavHref }: Props): JSX.Element => {
   const isScrollingDown = useIsScrollingDown();
 
   const getAriaCurrent = (href: string): "page" | "true" | undefined => {

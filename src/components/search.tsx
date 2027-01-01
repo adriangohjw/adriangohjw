@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { JSX, RefObject } from "react";
 
 import { matchTitle } from "../lib/title-match";
 
@@ -39,6 +40,7 @@ const load = async (): Promise<Pagefind> => {
   }
 
   await pagefind.options({ ranking: { metaWeights: { title: 10 } } });
+
   await pagefind.init();
 
   return pagefind;
@@ -73,18 +75,27 @@ const countMessage = (total: number): string => {
 };
 
 const keepQueryInUrl = (query: string): void => {
-  const url = new URL(window.location.href);
+  const url = new URL(globalThis.location.href);
+
   url.search = query === "" ? "" : new URLSearchParams({ q: query }).toString();
-  window.history.replaceState(window.history.state, "", url);
+
+  globalThis.history.replaceState(globalThis.history.state, "", url);
 };
 
 const keepQuery = (input: HTMLInputElement): void => {
   // Safari resets the input to its default when the back button restores the page.
   input.defaultValue = input.value;
+
   keepQueryInUrl(input.value);
 };
 
-const Result = ({ result, query }: { result: SearchResult; query: string }) => {
+const Result = ({
+  result,
+  query,
+}: {
+  readonly result: SearchResult;
+  readonly query: string;
+}): JSX.Element => {
   const title = matchTitle(result.meta.title, [
     ...words(query),
     ...markedWords(result.excerpt),
@@ -127,7 +138,9 @@ const search = async (
 
   try {
     const pagefind = await getPagefind();
+
     const found = await pagefind.debouncedSearch(query);
+
     const wasReplacedByNewerSearch = found === null;
 
     if (wasReplacedByNewerSearch) {
@@ -148,7 +161,13 @@ const search = async (
   }
 };
 
-const useSearch = () => {
+interface SearchState {
+  inputRef: RefObject<HTMLInputElement | null>;
+  onInput: () => void;
+  shown: Shown;
+}
+
+const useSearch = (): SearchState => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [shown, setShown] = useState(NOTHING);
 
@@ -156,7 +175,7 @@ const useSearch = () => {
     const start = async (input: HTMLInputElement): Promise<void> => {
       // Unlike setting value, this keeps text typed before hydration.
       const linkedQuery =
-        new URLSearchParams(window.location.search).get("q") ?? "";
+        new URLSearchParams(globalThis.location.search).get("q") ?? "";
 
       input.defaultValue = linkedQuery;
 
@@ -165,6 +184,7 @@ const useSearch = () => {
       }
 
       await preloadPagefind();
+
       await search(input, setShown);
     };
 
@@ -178,6 +198,7 @@ const useSearch = () => {
 
     if (input) {
       keepQuery(input);
+
       void search(input, setShown);
     }
   };
@@ -185,7 +206,7 @@ const useSearch = () => {
   return { inputRef, onInput, shown };
 };
 
-export const Search = () => {
+export const Search = (): JSX.Element => {
   const { inputRef, onInput, shown } = useSearch();
   const { message, query, results } = shown;
 
@@ -202,6 +223,7 @@ export const Search = () => {
             placeholder="Search blog posts"
             autoComplete="off"
             enterKeyHint="search"
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- Searching is all this page is for.
             autoFocus
             onInput={onInput}
           />

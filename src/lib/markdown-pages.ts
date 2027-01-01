@@ -25,7 +25,7 @@ const converter = new TurndownService({
   })
   .addRule("tableCell", {
     filter: ["th", "td"],
-    replacement: (content) => `| ${content.trim().replaceAll(/\s*\n/gu, " ")} `,
+    replacement: (content) => `| ${content.trim().replaceAll(/\s+/gu, " ")} `,
   })
   .addRule("tableRow", {
     filter: "tr",
@@ -49,6 +49,7 @@ const toMarkdown = (html: string): string => {
 
 const writeMarkdown = async (source: string): Promise<void> => {
   const html = await readFile(source, "utf-8");
+
   await writeFile(source.replace(HTML_EXTENSION, ".md"), toMarkdown(html));
 };
 
@@ -57,6 +58,7 @@ export const markdownPages: AstroIntegration = {
   hooks: {
     "astro:build:done": async ({ dir }) => {
       const root = fileURLToPath(dir);
+
       const files = await readdir(root, { recursive: true });
 
       await Promise.all(

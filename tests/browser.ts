@@ -95,6 +95,7 @@ export const open = async (
   [width, height]: readonly [number, number],
 ): Promise<void> => {
   await view.navigate("about:blank");
+
   await view.resize(width, height);
 
   if (useChrome) {
@@ -107,6 +108,7 @@ export const open = async (
   }
 
   await view.navigate(new URL(pathname, server.url).href);
+
   await waitForIslandsToHydrate();
 };
 
@@ -114,3 +116,22 @@ export const box = async (selector: string): Promise<Box> =>
   await view.evaluate<Box>(
     `document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`,
   );
+
+export const waitForPageAfter = async (
+  navigate: () => Promise<void>,
+): Promise<string> => {
+  const navigated = Promise.withResolvers<string>();
+
+  view.onNavigated = navigated.resolve;
+
+  await navigate();
+
+  const url = await navigated.promise;
+
+  // oxlint-disable-next-line unicorn/no-null -- Bun's type for removing the listener.
+  view.onNavigated = null;
+
+  await waitFor(`document.readyState === "complete"`);
+
+  return url;
+};

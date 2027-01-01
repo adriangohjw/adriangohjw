@@ -31,8 +31,13 @@ const WHITESPACE = /\s+/u;
 export const readingMinutes = (text: string): number =>
   Math.ceil(text.trim().split(WHITESPACE).length / WORDS_PER_MINUTE);
 
-/** getStaticPaths entries for a section, with the neighbouring posts. */
-export const postPaths = async (section: Section) => {
+export interface PostPath {
+  params: { slug: string };
+  props: { post: Post; newer: Post | undefined; older: Post | undefined };
+}
+
+/** Entries for getStaticPaths in a section, with the neighbouring posts. */
+export const postPaths = async (section: Section): Promise<PostPath[]> => {
   const posts = await getPosts(section);
 
   return posts.map((post, index) => ({

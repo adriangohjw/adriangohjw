@@ -11,7 +11,9 @@ const findAsset = async ({
 }: Context): Promise<Response> => {
   if (request.headers.get("Accept")?.includes("text/markdown") === true) {
     const url = new URL(request.url);
+
     url.pathname = `${url.pathname === "/" ? "/index" : url.pathname}.md`;
+
     const markdown = await env.ASSETS.fetch(url.href);
 
     if (markdown.ok) {
@@ -24,7 +26,9 @@ const findAsset = async ({
 
 export const onRequest = async (context: Context): Promise<Response> => {
   const asset = await findAsset(context);
+
   const response = new Response(asset.body, asset);
+
   response.headers.append("Vary", "Accept");
 
   if (new URL(context.request.url).pathname === "/") {

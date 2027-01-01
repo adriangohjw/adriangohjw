@@ -5,6 +5,7 @@ import { defineCollection } from "astro:content";
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-/u;
 const MD_EXTENSION = /\.md$/u;
 
+// oxlint-disable-next-line typescript/explicit-function-return-type -- Astro infers the types of the posts from it.
 const posts = (name: string) =>
   defineCollection({
     loader: glob({

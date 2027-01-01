@@ -89,11 +89,12 @@ test("every URL and heading link from the Jekyll site still works", () => {
       : [url];
   });
 
-  expect(missing).toEqual([]);
+  expect(missing).toStrictEqual([]);
 });
 
 test("robots.txt allows crawlers, opts out of AI training and lists the sitemap", async () => {
   const robots = await Bun.file(path.join(DIST, "robots.txt")).text();
+
   expect(robots).toContain("User-agent: *");
   expect(robots).toContain("Allow: /");
   expect(robots).not.toContain("Disallow:");
@@ -110,12 +111,15 @@ test("the sitemap lists every page except the 404 page", async () => {
   );
 
   const expected = [...pages.keys()].filter((url) => url !== "/404");
-  expect(listed.toSorted()).toEqual(expected.toSorted());
+
+  expect(listed.toSorted()).toStrictEqual(expected.toSorted());
 });
 
 test("the feed has an entry for every blog post", async () => {
   const feed = await Bun.file(path.join(DIST, "feed.xml")).text();
+
   const posts = readdirSync(path.join(import.meta.dir, "../src/content/blog"));
+
   expect(feed.split("<item>").length - 1).toBe(posts.length);
 });
 
@@ -132,10 +136,11 @@ test("search indexes blog posts only", async () => {
     path.join(import.meta.dir, "../src/content/blog"),
   ).map((file) => file.replaceAll(/^\d{4}-\d{2}-\d{2}-|\.md$/gu, ""));
 
-  expect(marked.flat().toSorted()).toEqual(posts.toSorted());
+  expect(marked.flat().toSorted()).toStrictEqual(posts.toSorted());
 
   const index = Bun.file(path.join(DIST, "pagefind/pagefind-entry.json"));
-  expect(await index.json()).toMatchObject({
+
+  await expect(index.json()).resolves.toMatchObject({
     languages: { en: { page_count: posts.length } },
   });
 });
@@ -146,7 +151,7 @@ const matches = (title: string, terms: string[]): string[] =>
     .map(({ text }) => text);
 
 test("search highlights whole words and longer prefixes in titles", () => {
-  expect(matches("4x Faster Query", ["quer", "fa", "4X"])).toEqual([
+  expect(matches("4x Faster Query", ["quer", "fa", "4X"])).toStrictEqual([
     "4x",
     "Query",
   ]);
@@ -172,7 +177,7 @@ describe.each([...pages])("%s", (url, page) => {
       return id !== "" && !targetPage.ids.has(id);
     });
 
-    expect(broken).toEqual([]);
+    expect(broken).toStrictEqual([]);
   });
 
   test("has text alternatives, unique ids and ordered headings", () => {
@@ -180,8 +185,8 @@ describe.each([...pages])("%s", (url, page) => {
       (level, index) => level > (page.headings[index - 1] ?? 0) + 1,
     );
 
-    expect(page.problems).toEqual([]);
+    expect(page.problems).toStrictEqual([]);
     expect(page.headings.filter((level) => level === 1)).toHaveLength(1);
-    expect(skipped).toEqual([]);
+    expect(skipped).toStrictEqual([]);
   });
 });

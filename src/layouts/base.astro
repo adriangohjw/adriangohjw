@@ -44,11 +44,11 @@ const structuredData = published
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: title,
-      description,
-      url,
       image: imageUrl,
       datePublished: published.toISOString(),
       author: person,
+      description,
+      url,
     }
   : path === "/" && {
       "@context": "https://schema.org",
@@ -91,10 +91,10 @@ const structuredData = published
       <>
         <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`} />
         <script is:inline define:vars={{ id: GOOGLE_ANALYTICS_ID }}>
-          window.dataLayer ||= [];
+          globalThis.dataLayer ||= [];
 
           function gtag() {
-            window.dataLayer.push(arguments);
+            globalThis.dataLayer.push(arguments);
           }
 
           gtag("js", new Date());
