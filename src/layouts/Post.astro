@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 
+import { ReadingProgress } from "../components/ReadingProgress";
 import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
 import Base from "./Base.astro";
 
@@ -46,8 +47,5 @@ const searchable = post.collection === "blog" ? "" : undefined;
     {newer && <a href={postUrl(newer)}><span class="meta">Newer</span> {newer.data.title}</a>}
     {older && <a class="older" href={postUrl(older)}><span class="meta">Older</span> {older.data.title}</a>}
   </nav>
-  {!isTalk && (
-    <div class="progress" aria-hidden="true"><div></div><span></span></div>
-    <script src="../lib/progress.ts"></script>
-  )}
+  {!isTalk && <ReadingProgress client:idle />}
 </Base>

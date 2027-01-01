@@ -64,6 +64,24 @@ export const view = new Bun.WebView({
 
 server.unref();
 
+export const waitFor = async (condition: string): Promise<void> => {
+  const isMet = await view.evaluate<boolean>(`new Promise((resolve) => {
+    const deadline = performance.now() + ${WAIT_MS};
+    const check = () => {
+      if (${condition}) resolve(true);
+      else if (performance.now() > deadline) resolve(false);
+      else setTimeout(check, 20);
+    };
+    check();
+  })`);
+  if (!isMet) {
+    throw new Error(`Timed out waiting for: ${condition}`);
+  }
+};
+
+const waitForIslandsToHydrate = (): Promise<void> =>
+  waitFor(`document.querySelector("astro-island[ssr]") === null`);
+
 export const open = async (
   pathname: string,
   [width, height]: readonly [number, number],
@@ -79,21 +97,7 @@ export const open = async (
     });
   }
   await view.navigate(new URL(pathname, server.url).href);
-};
-
-export const waitFor = async (condition: string): Promise<void> => {
-  const isMet = await view.evaluate<boolean>(`new Promise((resolve) => {
-    const deadline = performance.now() + ${WAIT_MS};
-    const check = () => {
-      if (${condition}) resolve(true);
-      else if (performance.now() > deadline) resolve(false);
-      else setTimeout(check, 20);
-    };
-    check();
-  })`);
-  if (!isMet) {
-    throw new Error(`Timed out waiting for: ${condition}`);
-  }
+  await waitForIslandsToHydrate();
 };
 
 export const box = (selector: string): Promise<Box> =>
