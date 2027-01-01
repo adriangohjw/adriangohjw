@@ -1,0 +1,5 @@
+{
+  "score_cap": 50,
+  "exclude_directories": ["tests"],
+  "exclude_filenames": ["oxlint.*.ts"]
+}

@@ -19,6 +19,7 @@
         "eslint-plugin-github": "6.1.2",
         "eslint-plugin-regexp": "3.3.3",
         "eslint-plugin-sonarjs": "4.2.3",
+        "fta-cli": "3.3.0",
         "oxlint-plugin-react-doctor": "0.9.23",
         "pagefind": "1.6.0",
         "turndown": "7.2.5",
@@ -875,6 +876,8 @@
     "for-each": ["for-each@0.3.5", "", { "dependencies": { "is-callable": "^1.2.7" } }, "sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin", "hasInstallScript": true }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
+
+    "fta-cli": ["fta-cli@3.3.0", "", { "bin": { "fta": "index.js" } }, "sha512-EBSa8gfN0cj/1ue6qYNERgxBAggQ98h8SpdxgWCSb0TQbV9l0VzN9oZTyP2lGkD7e09WgK04GW4ZqA1w3Jw/2g=="],
 
     "function-bind": ["function-bind@1.1.2", "", {}, "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA=="],
 
