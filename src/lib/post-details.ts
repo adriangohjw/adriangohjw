@@ -9,7 +9,6 @@ export const newestFirst = <Item extends { data: { date: Date } }>(
 ): Item[] =>
   posts.toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-/** Blog posts and study notes live at the root; talks live under /talks. */
 export const postUrl = ({
   collection,
   id,
@@ -34,7 +33,6 @@ export interface PostPath<Item = Post> {
   props: { post: Item; newer: Item | undefined; older: Item | undefined };
 }
 
-/** Entries for getStaticPaths, with the neighbouring posts. */
 export const pathsWithNeighbours = <Item extends { id: string }>(
   posts: readonly Item[],
 ): PostPath<Item>[] =>

@@ -1,15 +1,16 @@
+const BROWSER_TESTS_OF_BUILT_SITE = "tests/{navbar,search}.test.ts";
+
+const NEEDS_ASTRO_OR_BROWSER = ["src/lib/{pagefind,posts,use-search}.ts"];
+
 export default {
-  // The browser tests only see dist/, which is built before the code is mutated, so they cannot catch a mutant.
   commandRunner: {
-    command:
-      "bun test --bail --path-ignore-patterns 'tests/{navbar,search}.test.ts'",
+    command: `bun test --bail --path-ignore-patterns '${BROWSER_TESTS_OF_BUILT_SITE}'`,
   },
   ignorePatterns: [".astro", ".claude"],
-  // Everything else needs Astro or a browser, so the tests only see it in the built site. Keep logic out of it.
   mutate: [
     "functions/**/*.ts",
     "src/lib/**/*.ts",
-    "!src/lib/{pagefind,posts,use-search}.ts",
+    ...NEEDS_ASTRO_OR_BROWSER.map((file) => `!${file}`),
   ],
   reporters: ["clear-text", "progress", "html"],
   testRunner: "command",
