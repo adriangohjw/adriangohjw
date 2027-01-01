@@ -16,6 +16,7 @@ const DESKTOP = [1280, 800] as const;
 setDefaultTimeout(20_000);
 
 const resultsAreShown = `document.querySelector(".search-results a") !== null`;
+const resultUrls = `[...document.querySelectorAll(".search-results a")].map((link) => link.pathname)`;
 const statusText = `document.querySelector(".search-status").textContent`;
 
 const nextPaint = `new Promise((resolve) => {
@@ -94,22 +95,60 @@ test("search recovers when Pagefind fails to load at first", async () => {
   expect(hasFailed(pathname)).toBe(true);
 });
 
-test("search recovers on the next key when its index fails to load at first", async () => {
-  failNextRequestFor("/pagefind/pagefind-entry.json");
+test.each([
+  "pagefind-entry.json",
+  ".pf_meta",
+  "wasm.en.pagefind",
+  ".pf_fragment",
+])(
+  "search recovers on the next key when %s fails to load at first",
+  async (file) => {
+    failNextRequestFor(file);
+
+    await open("/search", DESKTOP);
+
+    await waitFor(`document.activeElement?.matches(".search-input")`);
+
+    await view.type("postgre");
+
+    await waitFor(`${statusText} === "Search is unavailable"`);
+
+    expect(hasFailed(file)).toBe(true);
+
+    await view.type("s");
+
+    await waitFor(resultsAreShown);
+
+    await expect(view.evaluate<string>(statusText)).resolves.toEndWith("posts");
+  },
+);
+
+test("search still ranks titles first after it recovers", async () => {
+  const queryThatTitleWeightReorders = "how";
+
+  await open(`/search?q=${queryThatTitleWeightReorders}`, DESKTOP);
+
+  await waitFor(resultsAreShown);
+
+  const ranked = await view.evaluate<string[]>(resultUrls);
+
+  failNextRequestFor("pagefind-entry.json");
 
   await open("/search", DESKTOP);
 
   await waitFor(`document.activeElement?.matches(".search-input")`);
 
-  await view.type("postgre");
+  await view.type(queryThatTitleWeightReorders.slice(0, -1));
 
   await waitFor(`${statusText} === "Search is unavailable"`);
 
-  await view.type("s");
+  await view.type(queryThatTitleWeightReorders.slice(-1));
 
   await waitFor(resultsAreShown);
 
-  await expect(view.evaluate<string>(statusText)).resolves.toEndWith("posts");
+  await expect(view.evaluate<string[]>(resultUrls)).resolves.toStrictEqual(
+    ranked,
+  );
 });
 
 test("search says when nothing matches", async () => {
