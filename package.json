@@ -11,7 +11,8 @@
     "lint": "bun lint --no-script",
     "lint:fix": "bun lint --no-script --fix",
     "prepare": "astro sync",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@astrojs/preact": "6.1.7",
@@ -23,6 +24,7 @@
     "@astrojs/ts-content-mapper": "0.2.1",
     "@e18e/eslint-plugin": "0.8.1",
     "@interfere/landmines": "0.5.0",
+    "@stryker-mutator/core": "10.3.0",
     "@types/bun": "1.5.0",
     "@types/turndown": "5.0.6",
     "eslint-plugin-github": "6.1.2",

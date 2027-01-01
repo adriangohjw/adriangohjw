@@ -56,6 +56,12 @@ test.each(["", "*/*", BROWSER_ACCEPT])("'%s' gets HTML", async (accept) => {
   expect(response.headers.get("Vary")).toBe("Accept");
 });
 
+test("finds the quality after other parameters", async () => {
+  const response = await negotiate("/", "text/markdown;charset=utf-8;q=1");
+
+  expect(response.headers.get("Content-Type")).toStartWith("text/markdown");
+});
+
 test("paths without Markdown fall through", async () => {
   const response = await negotiate("/missing", "text/markdown");
 
