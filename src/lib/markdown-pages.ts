@@ -7,7 +7,7 @@ import TurndownService from "turndown";
 
 const HTML_EXTENSION = /\.html$/u;
 
-const converter = new TurndownService({
+const converter: TurndownService = new TurndownService({
   headingStyle: "atx",
   bulletListMarker: "-",
   codeBlockStyle: "fenced",
@@ -17,7 +17,7 @@ const converter = new TurndownService({
   .addRule("embed", {
     filter: "iframe",
     replacement: (_content, node) =>
-      `\n\n[${node.getAttribute("title") ?? ""}](${node.getAttribute("src") ?? ""})\n\n`,
+      `\n\n[${converter.escape(node.getAttribute("title") ?? "")}](${node.getAttribute("src") ?? ""})\n\n`,
   })
   .addRule("tableSection", {
     filter: ["thead", "tbody"],
@@ -25,7 +25,14 @@ const converter = new TurndownService({
   })
   .addRule("tableCell", {
     filter: ["th", "td"],
-    replacement: (content) => `| ${content.trim().replaceAll(/\s+/gu, " ")} `,
+    replacement: (content) => {
+      const text = content
+        .trim()
+        .replaceAll(/\s+/gu, " ")
+        .replaceAll("|", String.raw`\|`);
+
+      return `| ${text} `;
+    },
   })
   .addRule("tableRow", {
     filter: "tr",
@@ -35,7 +42,7 @@ const converter = new TurndownService({
         : `${content}|\n`,
   });
 
-const toMarkdown = (html: string): string => {
+export const toMarkdown = (html: string): string => {
   const main = html
     .slice(html.indexOf("<main"), html.indexOf("</main>"))
     .replaceAll("</time><a", "</time> <a")

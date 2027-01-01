@@ -116,7 +116,7 @@ const pluginRulesNotInPresets = Object.entries(PLUGINS).flatMap(
     }),
 );
 
-const ASSERTIONS = { assertFunctionNames: ["expect", "waitFor"] };
+const ASSERTIONS = { assertFunctionNames: ["assert", "expect", "waitFor"] };
 
 export default defineConfig({
   extends: PRESETS,
