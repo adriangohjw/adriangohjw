@@ -4,7 +4,7 @@ export interface SearchResult {
   meta: { title: string };
 }
 
-interface Pagefind {
+export interface Pagefind {
   options: (options: {
     ranking: { metaWeights: Record<string, number> };
   }) => Promise<void>;

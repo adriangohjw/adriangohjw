@@ -5,7 +5,7 @@ export default {
       "bun test --bail --path-ignore-patterns 'tests/{navbar,search}.test.ts'",
   },
   ignorePatterns: [".astro", ".claude"],
-  // Everything else runs at build time or in the browser, where the tests only see the built site.
+  // Everything else needs Astro or a browser, so the tests only see it in the built site. Keep logic out of it.
   mutate: [
     "functions/**/*.ts",
     "src/lib/**/*.ts",

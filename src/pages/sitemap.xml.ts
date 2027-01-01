@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 
-import { getPosts, postUrl } from "../lib/posts";
+import { postUrl } from "../lib/post-details";
+import { getPosts } from "../lib/posts";
 
 export const GET: APIRoute = async ({ site }) => {
   const sections = await Promise.all([
