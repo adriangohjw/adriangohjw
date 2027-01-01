@@ -1,6 +1,14 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
 
-import { box, open, view, waitFor, waitForPageAfter } from "./browser";
+import {
+  box,
+  failNextRequestFor,
+  hasFailed,
+  open,
+  view,
+  waitFor,
+  waitForPageAfter,
+} from "./browser";
 
 const PHONE = [390, 844] as const;
 const DESKTOP = [1280, 800] as const;
@@ -73,6 +81,36 @@ test.each(["opened from a link", "typed"])(
     );
   },
 );
+
+test("search recovers when Pagefind fails to load at first", async () => {
+  const pathname = "/pagefind/pagefind.js";
+
+  failNextRequestFor(pathname);
+
+  await open("/search?q=postgres", DESKTOP);
+
+  await waitFor(resultsAreShown);
+
+  expect(hasFailed(pathname)).toBe(true);
+});
+
+test("search recovers on the next key when its index fails to load at first", async () => {
+  failNextRequestFor("/pagefind/pagefind-entry.json");
+
+  await open("/search", DESKTOP);
+
+  await waitFor(`document.activeElement?.matches(".search-input")`);
+
+  await view.type("postgre");
+
+  await waitFor(`${statusText} === "Search is unavailable"`);
+
+  await view.type("s");
+
+  await waitFor(resultsAreShown);
+
+  await expect(view.evaluate<string>(statusText)).resolves.toEndWith("posts");
+});
 
 test("search says when nothing matches", async () => {
   await open("/search?q=zzqqxx", DESKTOP);

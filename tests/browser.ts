@@ -32,10 +32,22 @@ const withoutAnalytics = new HTMLRewriter().on(
   },
 );
 
+const failures = new Set<string>();
+
+export const failNextRequestFor = (pathname: string): void => {
+  failures.add(pathname);
+};
+
+export const hasFailed = (pathname: string): boolean => !failures.has(pathname);
+
 const server = Bun.serve({
   port: 0,
   fetch(request) {
     const pathname = decodeURI(new URL(request.url).pathname);
+
+    if (failures.delete(pathname)) {
+      return new Response("Unavailable", { status: 503 });
+    }
 
     const page = path.join(
       DIST,
